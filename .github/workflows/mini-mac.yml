@@ -1,0 +1,39 @@
+name: Plak Mini (Mac)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['mini-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mini
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mini/package-lock.json
+      - run: npm ci
+      - run: npm run dist:mac
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plak-mini-mac
+          path: |
+            mini/dist/*.dmg
+            mini/dist/*.zip
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            mini/dist/*.dmg
+            mini/dist/*.zip

@@ -30,6 +30,30 @@ Wallpaper Engine için siyah zeminli, dönen plaklı bir müzik paneli. Spotify'
 
 Şarkı bilgisi gelmezse Wallpaper Engine ayarlarında medya entegrasyonunun, ayar paneli açılmazsa fare girişinin açık olduğundan emin ol.
 
+## Mac için: Plak Mini
+
+Wallpaper Engine Mac'te yok. Mac için ayrı bir küçük uygulama var: **Plak Mini**. Her zaman üstte duran küçük bir kart, pencereler açıkken de görünür.
+
+![Plak Mini](docs/mini.png)
+
+- Dönen plak ve pikap kolu. Plağa ya da ▶ düğmesine tıklayınca şarkı durur veya çalar. Önceki ve sonraki şarkı düğmeleri de var.
+- Sözler varsayılan olarak kapalıdır. ☰ düğmesiyle açılır, açılınca kart aşağı doğru uzar. Kart ekranın alt yarısındaysa yukarı doğru uzar.
+- **Konum:** ⋯ menüsünden sağ üst, sol üst, sağ alt ya da sol alt seçilebilir. Kartı sürükleyip istediğin yere de bırakabilirsin. Köşeye yakın bırakırsan köşeye yapışır.
+- Menüde boyut, plak hızı, panel rengi, "her zaman üstte" ve "bilgisayar açılınca başlat" seçenekleri var. Aynı menü menü çubuğundaki plak simgesinde de var. Uygulama Dock'ta görünmez.
+- Şarkı bilgisi **Spotify** ve **Müzik (Apple Music)** uygulamalarından gelir. Mac sistem sesini dışarıya vermediği için BPM ve spektrum bu sürümde yok.
+
+**Kurulum**
+
+1. [Releases](../../releases) sayfasından `Plak Mini-…-arm64.dmg` dosyasını indir (M1/M2/M3/M4 Mac). Intel Mac için adında `arm64` olmayan dosyayı indir.
+2. Uygulamayı **Uygulamalar** klasörüne sürükle.
+3. Uygulama Apple'a ücretli geliştirici hesabıyla imzalatılmadığı için ilk açılıştan önce Terminal'de bir kez şunu çalıştır:
+   ```
+   xattr -cr "/Applications/Plak Mini.app"
+   ```
+4. Uygulamayı aç. İlk şarkıda Mac, "Plak Mini, Spotify'ı denetlemek istiyor" diye sorar: **İzin Ver**. Sonradan değiştirmek için: Sistem Ayarları → Gizlilik ve Güvenlik → Otomasyon.
+
+Kaynak kodu `mini/` klasöründe (Electron). Kendin derlemek için: `cd mini && npm install && npm run dist:mac`.
+
 ## Performans
 
 - Bulanıklaştırma (blur) ya da cam efekti yok. Arka plan sahneleri ve çiçekler yalnızca ayar değiştiğinde bir kez çizilir, sonra sadece CSS ile hareket eder.
@@ -39,7 +63,7 @@ Wallpaper Engine için siyah zeminli, dönen plaklı bir müzik paneli. Spotify'
 
 ## Gizlilik
 
-İnternete giden tek istek şarkı sözü aramasıdır: çalan şarkının adı ve sanatçısı `lrclib.net` adresine gönderilir. Ayarlar dışarı gönderilmez, yalnızca bilgisayarında saklanır. Sözleri ayarlardan kapatabilirsin.
+İnternete giden tek istek şarkı sözü aramasıdır: çalan şarkının adı ve sanatçısı `lrclib.net` adresine gönderilir. Plak Mini bunlara ek olarak şarkının kapağını indirir. Kapak Spotify'dan, Apple Music'te yerel kapak yoksa iTunes aramasından gelir. Ayarlar dışarı gönderilmez, yalnızca bilgisayarında saklanır. Sözleri ayarlardan kapatabilirsin.
 
 ## Bilinen durum
 
@@ -55,6 +79,7 @@ A black, vinyl-style music panel for **Wallpaper Engine**. It shows whatever is 
 - 15 translucent background scenes picked from the song's tempo, energy and cover colour, with optional snow, rain, fireflies or petals.
 - Colour and mono themes, custom panel colour, and per-element size and X/Y position. All settings are in the in-wallpaper gear menu.
 - **Install:** download the ZIP, then in Wallpaper Engine choose **Open Wallpaper** and pick `project.json`.
+- **Mac:** Wallpaper Engine is Windows-only, so `mini/` holds **Plak Mini**, a small always-on-top player for macOS (Spotify and Apple Music, spinning vinyl, play/pause, optional lyrics). Get the `.dmg` from Releases and run `xattr -cr "/Applications/Plak Mini.app"` once before the first launch, because the app is unsigned.
 - **Live preview** with fake data: https://ayberkkr.github.io/wallpaper-music/
 
 ## Lisans / License

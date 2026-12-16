@@ -1,0 +1,55 @@
+{
+  "name": "plak-mini",
+  "productName": "Plak Mini",
+  "version": "0.1.0",
+  "description": "Her zaman üstte duran küçük müzik kartı: dönen plak, oynat/durdur, isteğe bağlı sözler",
+  "author": "Ayberk Kar",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac --publish never"
+  },
+  "build": {
+    "appId": "io.github.ayberkkr.plakmini",
+    "productName": "Plak Mini",
+    "files": [
+      "main.js",
+      "preload.js",
+      "mini.html"
+    ],
+    "afterPack": "./build/adhoc-sign.js",
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "LSUIElement": true,
+        "NSAppleEventsUsageDescription": "Plak Mini, çalan şarkının adını göstermek ve oynat/durdur yapmak için Spotify ve Müzik uygulamasıyla konuşur."
+      }
+    },
+    "dmg": {
+      "sign": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.0",
+    "electron-builder": "^26.18.0"
+  }
+}

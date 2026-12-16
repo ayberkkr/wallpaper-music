@@ -2,11 +2,12 @@
 	"file": "index.html",
 	"preview": "preview.jpg",
 	"title": "Wallpaper Music — Plak Müzik Paneli",
-	"description": "Siyah zemin, dönen plak ve pikap kolu, BPM, spektrum, karaoke şarkı sözü, alt köşede saat ve müziğe göre değişen şeffaf arka plan sahneleri. Tüm ayarlar (boyut, X/Y konumu, renkler, sahneler) duvar kağıdının içindeki çark simgesinden yapılır. / Spinning vinyl music panel with BPM, spectrum, synced lyrics, clock and music-driven background scenes. All settings live in the in-wallpaper gear menu.",
+	"description": "Siyah zeminli, dönen plaklı müzik paneli: şarkı kapağı plakta döner, BPM, spektrum, karaoke şarkı sözü (lrclib.net), alt köşede saat ve müziğe göre değişen 15 şeffaf arka plan sahnesi; kar, yağmur, ateş böceği, yaprak. Arka plana kendi resmini ya da videonu koyabilirsin (Özellikler → Arka plan resmi / videosu), efektler üstünde çalışmaya devam eder. Tüm ayarlar (boyut, X/Y konumu, renkler, sahneler) duvar kağıdının içindeki çark simgesinden yapılır. Kaynak kodu ve her zaman üstte duran mini oynatıcı (Plak Mini): github.com/ayberkkr/wallpaper-music\n\nSpinning vinyl music panel with BPM, spectrum, synced lyrics, clock and music-driven background scenes with snow, rain, fireflies or petals. Use your own image or video as the background (Properties → Arka plan resmi / videosu). All other settings are in the in-wallpaper gear menu.",
 	"type": "web",
 	"tags": [
 		"Music",
-		"Audio responsive"
+		"Audio responsive",
+		"Relaxing"
 	],
 	"general": {
 		"supportsaudioprocessing": true,

@@ -1,0 +1,12 @@
+{
+	"file" : "index.html",
+	"preview" : "preview.jpg",
+	"title" : "Wallpaper Music — Plak Müzik Paneli",
+	"description" : "Siyah zemin, dönen plak ve pikap kolu, BPM, spektrum, karaoke şarkı sözü, alt köşede saat ve müziğe göre değişen şeffaf arka plan sahneleri. Tüm ayarlar (boyut, X/Y konumu, renkler, sahneler) duvar kağıdının içindeki çark simgesinden yapılır. / Spinning vinyl music panel with BPM, spectrum, synced lyrics, clock and music-driven background scenes. All settings live in the in-wallpaper gear menu.",
+	"type" : "web",
+	"tags" : [ "Music", "Audio responsive" ],
+	"general" : {
+		"supportsaudioprocessing" : true,
+		"properties" : {}
+	}
+}

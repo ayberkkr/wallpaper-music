@@ -4,6 +4,13 @@ Wallpaper Engine için siyah zeminli, dönen plaklı bir müzik paneli. Spotify'
 
 **Canlı önizleme (sahte veriyle):** https://ayberkkr.github.io/wallpaper-music/
 
+İki parçası var, ikisi de ücretsiz ve birbirinden bağımsız:
+
+| Parça | Ne işe yarar | Nereden |
+|---|---|---|
+| **Duvar kağıdı** | Masaüstünün arkasında dönen plak, BPM, sözler, saat, arka plan | [Wallpaper Engine](https://store.steampowered.com/app/431960/) gerekir · [kurulum](#kurulum-duvar-kağıdı) |
+| **Plak Mini** | Pencerelerin üstünde duran küçük müzik kartı | Wallpaper Engine gerekmez · [kurulum](#plak-mini-mac-ve-windows) |
+
 ![Önizleme](docs/preview.jpg)
 
 Benim masaüstüm: arka planda kendi resmim, üstünde duvar kağıdı ve sol üstte Plak Mini.
@@ -26,14 +33,21 @@ Benim masaüstüm: arka planda kendi resmim, üstünde duvar kağıdı ve sol ü
 ![Ayarlar](docs/settings.jpg)
 ![Sahneler](docs/scenes.jpg)
 
-## Kurulum
+## Kurulum (duvar kağıdı)
 
-1. Bu depoyu indir: **Code → Download ZIP**. Sonra bir klasöre çıkar.
-2. Wallpaper Engine'de **Duvar Kağıdı Aç**'a tıkla ve klasördeki `project.json` dosyasını seç.
-   - İstersen klasörü doğrudan `...\steamapps\common\wallpaper_engine\projects\myprojects\` içine de koyabilirsin.
-3. Spotify'da ya da başka bir uygulamada müzik çal.
+Wallpaper Engine (Steam'de ücretli) yüklü olmalı.
 
-Şarkı bilgisi gelmezse Wallpaper Engine ayarlarında medya entegrasyonunun, ayar paneli açılmazsa fare girişinin açık olduğundan emin ol.
+1. Bu sayfanın üstündeki yeşil **Code** düğmesine bas, **Download ZIP**'i seç. İnen dosyaya sağ tıklayıp **Tümünü ayıkla** de.
+2. Wallpaper Engine'i aç. Sol alttaki **Duvar Kağıdı Aç** (Open Wallpaper) → **Dosyadan aç** (Open from File) seçeneğine tıkla ve çıkardığın klasördeki `project.json` dosyasını seç.
+   - Ya da klasörü doğrudan `...\steamapps\common\wallpaper_engine\projects\myprojects\` içine kopyala, listede kendiliğinden görünür.
+3. Spotify'da, tarayıcıda ya da başka bir uygulamada müzik çal. Şarkı adı, kapak, BPM ve sözler birkaç saniyede gelir.
+4. Ayarlar için masaüstünde sol alttaki küçük çark simgesine ya da kartın sağ üstündeki çarka tıkla.
+
+**Bir şey çalışmıyorsa**
+
+- Şarkı bilgisi gelmiyor: Wallpaper Engine ayarlarında **medya entegrasyonu** (Media integration) açık olmalı.
+- Çark simgesine tıklanmıyor: Wallpaper Engine ayarlarında **fare girişi** (Mouse input) açık olmalı.
+- Spektrum ve BPM hareket etmiyor: Wallpaper Engine ayarlarında **ses kaydı** (Audio recording) açık olmalı ve müzik bilgisayarın hoparlöründen ya da kulaklığından çalmalı.
 
 ## Kendi resmini koymak
 
@@ -50,6 +64,7 @@ Seçtiğin dosya bilgisayarından okunur, hiçbir yere yüklenmez. Dosyayı taş
 
 ![Plak Mini](docs/mini.png)
 
+- **Oyun ya da tam ekran açılınca kendini gizler ve durur**, kapanınca geri gelir. Büyütülmüş pencereler sayılmaz. ⋯ menüsünden "Oyun / tam ekranda gizle" ile kapatılabilir (yalnızca Windows).
 - Dönen plak ve pikap kolu. Plağa ya da ▶ düğmesine tıklayınca şarkı durur veya çalar. Önceki ve sonraki şarkı düğmeleri de var.
 - Kartın içinde duvar kağıdındaki gibi şeffaf, hafifçe sallanan kır çiçekleri var. Menüden kapatılabilir, rengi değiştirilebilir (pastel, krem, kapaktan) ve yeniden dizilebilir.
 - Sözler varsayılan olarak kapalıdır. ☰ düğmesiyle açılır, açılınca kart aşağı doğru uzar. Kart ekranın alt yarısındaysa yukarı doğru uzar.
@@ -57,7 +72,15 @@ Seçtiğin dosya bilgisayarından okunur, hiçbir yere yüklenmez. Dosyayı taş
 - Menüde boyut, plak hızı, panel rengi, "her zaman üstte" ve "bilgisayar açılınca başlat" seçenekleri var. Aynı menü menü çubuğundaki plak simgesinde de var. Uygulama Dock'ta görünmez.
 - Mac'te şarkı bilgisi **Spotify**, **Müzik (Apple Music)** ve tarayıcıda açık **YouTube / YouTube Music** sekmesinden gelir (Chrome, Brave, Edge, Arc, Safari). Mac sistem sesini dışarıya vermediği için Mac'te BPM ve spektrum yok. Windows'ta Spotify, tarayıcı ya da medya kontrolünü destekleyen her uygulama çalışır.
 
-**Windows'ta kurulum:** [Releases](../../releases) sayfasından `Plak-Mini-…-Windows.exe` dosyasını indir ve çift tıkla. Windows "tanınmayan uygulama" uyarısı verirse **Ek bilgi → Yine de çalıştır** de.
+**Windows'ta kurulum**
+
+1. [Releases](../../releases/latest) sayfasını aç. En üstteki sürümün altında **Assets** bölümünden `Plak-Mini-…-Windows.exe` dosyasını indir.
+2. Kurulum yok, dosyaya çift tıklaman yeterli. İstersen önce masaüstüne ya da kalıcı bir klasöre taşı.
+3. Windows "Windows kişisel bilgisayarınızı korudu" uyarısı verirse **Ek bilgi → Yine de çalıştır** de. Uygulama ücretli bir sertifikayla imzalanmadığı için bu uyarı çıkıyor. Kaynak kodun tamamı bu depoda.
+4. Kart ekranın sağ üst köşesinde açılır. Sağ alttaki sistem tepsisinde (saatin yanındaki ^ okunun içinde) bir plak simgesi belirir. Simgeye tıklamak kartı gizler ya da gösterir, sağ tıklamak menüyü açar.
+5. Bilgisayar açılınca kendiliğinden başlasın istiyorsan: menü → **Bilgisayar açılınca başlat**.
+
+Güncellemek için yeni exe'yi indir, eskisini tepsideki menüden **Çıkış** ile kapatıp sil. Ayarların kalır. Tamamen kaldırmak için exe'yi ve `%APPDATA%\Plak Mini` klasörünü sil.
 
 **Mac'te kurulum**
 
@@ -75,6 +98,10 @@ Seçtiğin dosya bilgisayarından okunur, hiçbir yere yüklenmez. Dosyayı taş
 Kaynak kodu `mini/` klasöründe (Electron). Kendin derlemek için: `cd mini && npm install && npm run dist:mac` (Windows'ta `dist:win`).
 
 ## Performans
+
+**Plak Mini (Windows, müzik çalarken ölçüldü):** ~%1,5 işlemci, ~%0,4 ekran kartı, ~460 MB RAM (şarkı bilgisini okuyan PowerShell süreci dahil). Oyun ya da tam ekran açıkken kart gizlenir ve çizim tamamen durur. Kart ekran kartı yerine işlemciyle çizilir, bu küçük bir pencere için daha ucuz. Plak saniyede 20 kareyle döner, müzik durunca hiç çizim yapılmaz.
+
+**Duvar kağıdı:**
 
 - Cam efekti yok, bulanıklaştırma yalnızca kendi resmine sen açarsan uygulanır. Arka plan sahneleri ve çiçekler yalnızca ayar değiştiğinde bir kez çizilir, sonra sadece CSS ile hareket eder.
 - Spektrumun FPS sınırı ayarlanabilir: 20, 30 veya 60.
@@ -95,6 +122,7 @@ Ayar panelindeki kaydırıcıyı sürüklerken masaüstünde Windows'un mavi se�
 
 A black, vinyl-style music panel for **Wallpaper Engine**. It shows whatever is playing in Spotify or any Windows media app.
 
+- **Plak Mini hides itself and stops drawing while a game or any fullscreen app is in front** (Windows; can be turned off in the ⋯ menu). Measured while playing: ~1.5% CPU, ~0.4% GPU.
 - Spinning picture-disc vinyl with a tonearm, BPM estimation, spectrum, synced karaoke lyrics (lrclib.net) and a clock.
 - 15 translucent background scenes picked from the song's tempo, energy and cover colour, with optional snow, rain, fireflies or petals.
 - **Your own image or video** as the background (Background → Scene → "Kendi resmim"). In Wallpaper Engine, pick the file from the wallpaper's **Properties** panel ("Arka plan resmi" / "Arka plan videosu"); snow, rain and glow keep running on top.

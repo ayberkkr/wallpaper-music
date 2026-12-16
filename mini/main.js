@@ -11,11 +11,15 @@ const os = require('os');
 
 const IS_MAC = process.platform === 'darwin';
 const IS_WIN = process.platform === 'win32';
+if (process.env.PLAK_DATA) app.setPath('userData', process.env.PLAK_DATA);   // geliştirme: ayrı ayar klasörüyle ikinci kopya
+// Windows'ta küçük şeffaf kart yazılımla çizilir: GPU kullanımı ~%10'dan ~%0,4'e, RAM ~40 MB iner.
+// Mac'te tam ekran duvar kağıdı da çizildiği için GPU açık kalır. PLAK_GPU=1 ile Windows'ta da açılır.
+if (IS_WIN && !process.env.PLAK_GPU) app.disableHardwareAcceleration();
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 /* ------------------------------------------------------------------ ayarlar */
 const CFG_FILE = path.join(app.getPath('userData'), 'ayarlar.json');
-const DEF = { corner: 'tr', x: null, y: null, growUp: false, size: 'm', lyrics: false, speed: 15, color: 'warm', mono: false, flowers: true, flColor: 'pastel', seed: 7, top: true, mini: true, wall: IS_MAC };
+const DEF = { corner: 'tr', x: null, y: null, growUp: false, size: 'm', lyrics: false, speed: 15, color: 'warm', mono: false, flowers: true, flColor: 'pastel', seed: 7, top: true, mini: true, wall: IS_MAC, hideFs: true };
 let cfg = { ...DEF };
 try { cfg = { ...DEF, ...JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')) }; } catch (e) {}
 let saveT = null;
@@ -78,7 +82,16 @@ function applyTop() {
     if (IS_MAC) win.setVisibleOnAllWorkspaces(false, { skipTransformProcessType: true });
   }
 }
-function showMini() { if (!win) return; win.showInactive(); applyTop(); buildMenu(); }
+function showMini() { if (!win || fsHidden) return; win.showInactive(); applyTop(); buildMenu(); }
+// Oyun ya da tam ekran video açıkken kart gizlenir; gizli pencerede çizim de durur
+let fsHidden = false;
+function setFs(on) {
+  on = !!on && !!cfg.hideFs;
+  if (on === fsHidden) return;
+  fsHidden = on;
+  if (!win) return;
+  if (on) win.hide(); else if (cfg.mini) showMini();
+}
 
 const lockDown = w => {                       // dış bağlantı açılmasın, sayfa başka yere gitmesin
   w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -106,6 +119,7 @@ function set(k, v) {
   if (k === 'size') { win.webContents.setZoomFactor(SCALE[v]); place(); }
   if (k === 'top') applyTop();
   if (k === 'mini') { if (v) showMini(); else win.hide(); }
+  if (k === 'hideFs' && !v) setFs(false);
   if (k === 'wall') { if (v) createWalls(); else closeWalls(); }
   buildMenu();
 }
@@ -177,6 +191,7 @@ function buildMenu() {
     check('Sözler', 'lyrics'),
     check('Her zaman üstte', 'top'),
     check('Mini oynatıcıyı göster', 'mini'),
+    ...(IS_WIN ? [check('Oyun / tam ekranda gizle', 'hideFs')] : []),
     ...(IS_MAC ? [
       { type: 'separator' },
       check('Masaüstü duvar kağıdı', 'wall'),
@@ -414,6 +429,7 @@ function winStart() {
       if (!line.startsWith('{')) continue;
       try {
         const m = JSON.parse(line);
+        if ('fs' in m) setFs(m.fs);
         update(m.none || !m.title ? null : { app: m.app || 'windows', title: m.title, artist: m.artist, album: m.album, playing: m.playing, pos: m.pos, dur: m.dur }, async () => null);
       } catch (e) {}
     }

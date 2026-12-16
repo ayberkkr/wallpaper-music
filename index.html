@@ -150,7 +150,7 @@
   .album { font-size: 12.5px; color: var(--muted); margin-top: 3px; font-style: italic; font-family: var(--title-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .prog { display: flex; align-items: center; gap: 12px; margin-top: 18px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .bar { flex: 1; height: 3px; border-radius: 3px; background: var(--faint); overflow: hidden; }
-  .bar b { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform 1s linear; }
+  .bar b { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }   /* geçiş yok: saniyede bir atlar, sürekli çizim istemez */
 
   .an { display: grid; grid-template-columns: 1fr 120px; gap: 22px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.06); align-items: end; }
   #spec { display: block; width: 100%; height: 58px; }
@@ -902,7 +902,7 @@ const SCENES = {
 };
 function renderScene() {
   const name = S.bg.scene === 'auto' ? autoScene : S.bg.scene;
-  body.classList.toggle('sceneanim', S.bg.anim);
+  body.classList.toggle('sceneanim', S.bg.anim && name !== 'custom' && name !== 'none');   // görünmeyen sahne katmanı boşuna hareket etmesin
   renderCustom();
   const A = $('scA'), B = $('scB'), alpha = (S.bg.scAlpha / 100).toFixed(3);
   if (!sceneFront) sceneFront = A;
@@ -1153,7 +1153,7 @@ function setTimeline(pos, dur) {
 function tickTime() {
   const p = curPos();
   $('pos').textContent = fmt(p); $('dur').textContent = fmt(st.dur);
-  $('barFill').style.transform = `scaleX(${st.dur ? Math.min(1, (p + (st.playing ? 1 : 0)) / st.dur) : 0})`;
+  $('barFill').style.transform = `scaleX(${st.dur ? Math.min(1, p / st.dur) : 0})`;
 }
 
 /* Kapak + kapaktan vurgu rengi */

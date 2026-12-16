@@ -32,10 +32,8 @@
     -webkit-app-region: drag;
   }
 
-  /* Panel içi şeffaf çiçekler (duvar kağıdındakiyle aynı): bir kez çizilir, CSS ile hafifçe sallanır */
+  /* Panel içi şeffaf çiçekler (duvar kağıdındakiyle aynı): bir kez çizilir, animTick ile hafifçe sallanır */
   #cardFl { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; pointer-events: none; transform-origin: 50% 100%; will-change: transform; }
-  body.sway #cardFl { animation: sway 8s ease-in-out infinite alternate; }
-  @keyframes sway { from { transform: skewX(-0.8deg); } to { transform: skewX(0.8deg); } }
   .card > .deck, .card > .info, .card > .ly { position: relative; z-index: 1; }
   .card { overflow: hidden; }
 
@@ -49,9 +47,7 @@
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 8px 16px -8px rgba(0, 0, 0, 0.9);
     -webkit-app-region: no-drag; cursor: pointer;
   }
-  .disc { position: absolute; inset: 0; border-radius: 50%; will-change: transform; animation: spin var(--spin) linear infinite; animation-play-state: paused; }
-  body.playing .disc { animation-play-state: running; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .disc { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }   /* dönüş: animTick */
   .label {
     position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; border-radius: 50%;
     background: #2a2420 center / cover no-repeat; box-shadow: 0 0 0 1px rgba(0,0,0,0.6);
@@ -90,7 +86,7 @@
   body.playing .pp .i-pause { display: block; }
   .prog { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .bar { flex: 1; height: 2px; border-radius: 2px; background: var(--faint); overflow: hidden; }
-  .bar b { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform 1s linear; }
+  .bar b { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }   /* geçiş yok: saniyede bir atlar, sürekli çizim istemez */
 
   /* ---- Sözler (varsayılan kapalı) ---- */
   .ly { grid-column: 1 / -1; display: none; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.06); text-align: center; height: 55px; }
@@ -107,7 +103,7 @@
     <canvas id="cardFl"></canvas>
     <div class="deck">
       <div class="record" id="record" title="Oynat / durdur">
-        <div class="disc"><div class="label" id="label"></div></div>
+        <div class="disc" id="disc"><div class="label" id="label"></div></div>
         <div class="sheen"></div>
       </div>
       <div class="arm">
@@ -294,15 +290,33 @@ function onMedia(m) {
   if (changed || Math.abs(p - (m.pos || 0)) > 1.5 || m.playing !== st.playing) { st.pos = m.pos || 0; st.at = performance.now(); }
   st.dur = m.dur || 0;
   st.playing = !!m.playing;
-  body.classList.toggle('playing', st.playing);
+  body.classList.toggle('playing', st.playing); animRun();
   if ('art' in m && m.art !== st.art) setArt(m.art);
   if (changed) loadLyrics();
   tickTime();
 }
+/* ---------------- Plak dönüşü ve çiçek salınımı ----------------
+   CSS animasyonu ekran tazelemesinde (60–144 Hz) çizilir; şeffaf, her zaman üstte bir pencerede
+   her kare GPU'yu ve Windows'un pencere birleştiricisini (DWM) uyandırır. Burada saniyede
+   ANIM_FPS kareyle sınırlanır; müzik durunca, pencere gizlenince tamamen durur. */
+const ANIM_FPS = 20;
+let rot = 0, swayT = 0, animT = null, lastA = 0;
+function animTick() {
+  const now = performance.now(), dt = Math.min(0.25, (now - lastA) / 1000); lastA = now;
+  rot = (rot + dt * 360 * (cfg.speed / 100) / 1.8) % 360;
+  $('disc').style.transform = `rotate(${rot.toFixed(1)}deg)`;
+  if (cfg.flowers) { swayT += dt; $('cardFl').style.transform = `skewX(${(0.8 * Math.sin(swayT * Math.PI / 8)).toFixed(3)}deg)`; }
+}
+function animRun() {
+  const on = st.playing && !document.hidden;
+  if (on && !animT) { lastA = performance.now(); animT = setInterval(animTick, 1000 / ANIM_FPS); }
+  else if (!on && animT) { clearInterval(animT); animT = null; }
+}
+document.addEventListener('visibilitychange', animRun);
 function tickTime() {
   const p = curPos();
   $('pos').textContent = fmt(p); $('dur').textContent = fmt(st.dur);
-  $('barFill').style.transform = `scaleX(${st.dur ? Math.min(1, (p + (st.playing ? 1 : 0)) / st.dur) : 0})`;
+  $('barFill').style.transform = `scaleX(${st.dur ? Math.min(1, p / st.dur) : 0})`;
 }
 
 /* Kapak + kapaktan vurgu rengi (duvar kağıdındakiyle aynı yöntem) */
@@ -402,7 +416,7 @@ setInterval(() => { if (st.playing) tickLyrics(); }, 100);
 
 /* ---------------- Düğmeler ---------------- */
 function cmd(c) {
-  if (c === 'pp') { st.pos = curPos(); st.at = performance.now(); st.playing = !st.playing; body.classList.toggle('playing', st.playing); } // anında tepki
+  if (c === 'pp') { st.pos = curPos(); st.at = performance.now(); st.playing = !st.playing; body.classList.toggle('playing', st.playing); animRun(); } // anında tepki
   if (api) api.cmd(c); else demoCmd(c);
 }
 $('pp').onclick = () => cmd('pp');

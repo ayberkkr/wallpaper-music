@@ -1,31 +1,36 @@
 // Plak Mini: her zaman üstte duran küçük müzik kartı.
-// Mac: çalan şarkı Spotify ya da Müzik (Apple Music) uygulamasından AppleScript ile okunur.
-// Diğer sistemler: şimdilik sahte veriyle önizleme.
+// Mac:     şarkı Spotify / Müzik uygulamasından AppleScript ile okunur. Ayrıca duvar kağıdı
+//          (../index.html) masaüstünün arkasına yerleştirilir; Wallpaper Engine API'si taklit edilir.
+// Windows: şarkı Windows medya oturumundan (gsmtc.ps1) okunur. Duvar kağıdı Wallpaper Engine'de kalır.
 'use strict';
 const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, screen } = require('electron');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 
 const IS_MAC = process.platform === 'darwin';
+const IS_WIN = process.platform === 'win32';
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 /* ------------------------------------------------------------------ ayarlar */
 const CFG_FILE = path.join(app.getPath('userData'), 'ayarlar.json');
-const DEF = { corner: 'tr', x: null, y: null, growUp: false, size: 'm', lyrics: false, speed: 15, color: 'warm', mono: false, top: true };
+const DEF = { corner: 'tr', x: null, y: null, growUp: false, size: 'm', lyrics: false, speed: 15, color: 'warm', mono: false, top: true, mini: true, wall: IS_MAC };
 let cfg = { ...DEF };
 try { cfg = { ...DEF, ...JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')) }; } catch (e) {}
 let saveT = null;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { fs.writeFileSync(CFG_FILE, JSON.stringify(cfg, null, 2)); } catch (e) {} }, 300); };
 
+// Duvar kağıdı dosyası: pakette wallpaper/index.html, geliştirirken depodaki ../index.html
+const WALL_HTML = [path.join(__dirname, 'wallpaper', 'index.html'), path.join(__dirname, '..', 'index.html')].find(p => fs.existsSync(p));
+
 const SCALE = { s: 0.85, m: 1, l: 1.25 };
 const MARGIN = 12;
-let win = null, tray = null;
+let win = null, tray = null, walls = [], setWin = null;
 let content = { w: 356, h: 128 };   // CSS piksel; mini.html bildirir
 let placing = 0;                    // programla taşırken 'moved' olayını yok say
 
-/* ------------------------------------------------------------------ pencere */
+/* ------------------------------------------------------------------ mini pencere */
 function winSize() { const k = SCALE[cfg.size] || 1; return { w: Math.round(content.w * k), h: Math.round(content.h * k) }; }
 
 function place() {
@@ -50,11 +55,10 @@ function place() {
 function onMoved() {
   if (Date.now() - placing < 600) return;
   const b = win.getBounds(), wa = screen.getDisplayMatching(b).workArea;
-  // köşeye yakın bırakılırsa köşeye yapışır
-  const SNAP = 48;
+  const SNAP = 48;                             // köşeye yakın bırakılırsa köşeye yapışır
   const nearL = b.x - wa.x < SNAP, nearR = wa.x + wa.width - (b.x + b.width) < SNAP;
   const nearT = b.y - wa.y < SNAP, nearB = wa.y + wa.height - (b.y + b.height) < SNAP;
-  if ((nearL || nearR) && (nearT || nearB)) { cfg.corner = (nearT ? 't' : 'b') + (nearL ? 'l' : 'r'); }
+  if ((nearL || nearR) && (nearT || nearB)) cfg.corner = (nearT ? 't' : 'b') + (nearL ? 'l' : 'r');
   else {
     cfg.corner = 'free';
     cfg.growUp = b.y + b.height / 2 > wa.y + wa.height / 2;
@@ -74,8 +78,14 @@ function applyTop() {
     if (IS_MAC) win.setVisibleOnAllWorkspaces(false, { skipTransformProcessType: true });
   }
 }
+function showMini() { if (!win) return; win.showInactive(); applyTop(); buildMenu(); }
 
-function createWindow() {
+const lockDown = w => {                       // dış bağlantı açılmasın, sayfa başka yere gitmesin
+  w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  w.webContents.on('will-navigate', e => e.preventDefault());
+};
+
+function createMini() {
   const { w, h } = winSize();
   win = new BrowserWindow({
     width: w, height: h, show: false,
@@ -85,20 +95,66 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.loadFile(path.join(__dirname, 'mini.html'));
-  win.webContents.setZoomFactor(SCALE[cfg.size] || 1);
   win.on('moved', onMoved);
   win.webContents.on('did-finish-load', () => win.webContents.setZoomFactor(SCALE[cfg.size] || 1));
-  // dış bağlantılar uygulama içinde açılmasın
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  win.webContents.on('will-navigate', e => e.preventDefault());
+  lockDown(win);
 }
 
 function sendCfg() { if (win) win.webContents.send('cfg', { speed: cfg.speed, color: cfg.color, lyrics: cfg.lyrics, mono: cfg.mono }); }
-function set(k, v) { cfg[k] = v; save(); sendCfg(); if (k === 'size') { win.webContents.setZoomFactor(SCALE[v]); place(); } if (k === 'top') applyTop(); buildMenu(); }
+function set(k, v) {
+  cfg[k] = v; save(); sendCfg();
+  if (k === 'size') { win.webContents.setZoomFactor(SCALE[v]); place(); }
+  if (k === 'top') applyTop();
+  if (k === 'mini') { if (v) showMini(); else win.hide(); }
+  if (k === 'wall') { if (v) createWalls(); else closeWalls(); }
+  buildMenu();
+}
+
+/* ------------------------------------------------------------------ duvar kağıdı (Mac) */
+const wallPrefs = () => ({ preload: path.join(__dirname, 'wall-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true });
+
+function closeWalls() { walls.forEach(w => { if (!w.isDestroyed()) w.destroy(); }); walls = []; }
+function createWalls() {
+  closeWalls();
+  if (!IS_MAC || !cfg.wall || !WALL_HTML) return;
+  for (const d of screen.getAllDisplays()) {
+    const w = new BrowserWindow({
+      ...d.bounds, type: 'desktop', show: false, frame: false, hasShadow: false, resizable: false, movable: false,
+      enableLargerThanScreen: true, skipTaskbar: true, focusable: false, backgroundColor: '#000000',
+      webPreferences: wallPrefs(),
+    });
+    w.loadFile(WALL_HTML);
+    w.setVisibleOnAllWorkspaces(true, { skipTransformProcessType: true });
+    w.once('ready-to-show', () => w.showInactive());
+    lockDown(w);
+    walls.push(w);
+  }
+}
+
+// Masaüstü penceresine tıklanamadığı için ayarlar ayrı bir pencerede açılır; değişiklik anında duvar kağıdına geçer.
+function openWallSettings() {
+  if (setWin && !setWin.isDestroyed()) { setWin.show(); setWin.focus(); return; }
+  const d = screen.getPrimaryDisplay(), k = 0.72;
+  setWin = new BrowserWindow({
+    width: Math.round(d.bounds.width * k), height: Math.round(d.bounds.height * k), center: true,
+    title: 'Plak — Duvar kağıdı ayarları', backgroundColor: '#000000', resizable: false, fullscreenable: false,
+    webPreferences: wallPrefs(),
+  });
+  setWin.loadFile(WALL_HTML, { hash: 'ayar' });
+  lockDown(setWin);
+  setWin.on('closed', () => { setWin = null; walls.forEach(w => !w.isDestroyed() && w.webContents.reload()); });
+}
 
 /* ------------------------------------------------------------------ menü */
+function loginItem(open) {
+  const opts = IS_WIN && process.env.PORTABLE_EXECUTABLE_FILE ? { path: process.env.PORTABLE_EXECUTABLE_FILE } : {};
+  if (open === undefined) return app.getLoginItemSettings(opts).openAtLogin;
+  app.setLoginItemSettings({ openAtLogin: open, ...opts });
+}
+
 function buildMenu() {
   const radio = (label, k, v) => ({ label, type: 'radio', checked: cfg[k] === v, click: () => { if (k === 'corner') { cfg.corner = v; save(); place(); buildMenu(); } else set(k, v); } });
+  const check = (label, k) => ({ label, type: 'checkbox', checked: !!cfg[k], click: () => set(k, !cfg[k]) });
   const tpl = [
     { label: 'Konum', submenu: [
       radio('Sağ üst', 'corner', 'tr'), radio('Sol üst', 'corner', 'tl'), radio('Sağ alt', 'corner', 'br'), radio('Sol alt', 'corner', 'bl'),
@@ -109,14 +165,18 @@ function buildMenu() {
     { label: 'Panel rengi', submenu: [
       radio('Sıcak koyu', 'color', 'warm'), radio('Siyah', 'color', 'black'), radio('Kömür', 'color', 'charcoal'), radio('Lacivert', 'color', 'navy'),
       radio('Bordo', 'color', 'wine'), radio('Orman', 'color', 'forest'), radio('Kahve', 'color', 'coffee'), radio('Beyaz', 'color', 'white'),
-      { type: 'separator' }, { label: 'Kapak siyah-beyaz', type: 'checkbox', checked: cfg.mono, click: () => set('mono', !cfg.mono) },
+      { type: 'separator' }, check('Kapak siyah-beyaz', 'mono'),
     ]},
-    { label: 'Sözler', type: 'checkbox', checked: cfg.lyrics, click: () => set('lyrics', !cfg.lyrics) },
-    { label: 'Her zaman üstte', type: 'checkbox', checked: cfg.top, click: () => set('top', !cfg.top) },
-    { label: 'Bilgisayar açılınca başlat', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
-      click: m => { app.setLoginItemSettings({ openAtLogin: m.checked }); buildMenu(); } },
+    check('Sözler', 'lyrics'),
+    check('Her zaman üstte', 'top'),
+    check('Mini oynatıcıyı göster', 'mini'),
+    ...(IS_MAC ? [
+      { type: 'separator' },
+      check('Masaüstü duvar kağıdı', 'wall'),
+      { label: 'Duvar kağıdı ayarları…', enabled: !!cfg.wall, click: openWallSettings },
+    ] : []),
     { type: 'separator' },
-    { label: win && win.isVisible() ? 'Gizle' : 'Göster', click: () => { if (win.isVisible()) win.hide(); else { win.showInactive(); applyTop(); } buildMenu(); } },
+    { label: 'Bilgisayar açılınca başlat', type: 'checkbox', checked: loginItem(), click: m => { loginItem(m.checked); buildMenu(); } },
     { label: 'Çıkış', click: () => app.quit() },
   ];
   const menu = Menu.buildFromTemplate(tpl);
@@ -130,12 +190,11 @@ function trayIcon() {
   for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) {
     const d = Math.hypot(x - c, y - c);
     let a = 0;
-    if (d <= 14.5) a = 255;                          // plak
-    if (d > 5 && d < 6.6) a = 0;                     // etiket çevresi oluk
-    if (d < 2) a = 0;                                // delik
-    if (d > 9.5 && d < 10.4) a = 90;                 // oluk
-    const i = (y * px + x) * 4;
-    const v = IS_MAC ? 0 : 235;                      // Mac'te şablon (siyah), Windows'ta açık renk
+    if (d <= 14.5) a = 255;
+    if (d > 5 && d < 6.6) a = 0;
+    if (d < 2) a = 0;
+    if (d > 9.5 && d < 10.4) a = 90;
+    const i = (y * px + x) * 4, v = IS_MAC ? 0 : 235;   // Mac'te şablon (siyah), Windows'ta açık renk
     buf[i] = v; buf[i + 1] = v; buf[i + 2] = v; buf[i + 3] = a;   // BGRA
   }
   const img = nativeImage.createFromBitmap(buf, { width: px, height: px, scaleFactor: 2 });
@@ -143,13 +202,49 @@ function trayIcon() {
   return img;
 }
 
-/* ------------------------------------------------------------------ medya (Mac) */
+/* ------------------------------------------------------------------ medya: ortak */
+let media = { source: null, title: '', artist: '', album: '', playing: false, pos: 0, dur: 0, art: null };
+let artKey = '';
+const EMPTY = () => ({ source: null, title: '', artist: '', album: '', playing: false, pos: 0, dur: 0, art: null });
+
+function broadcast() {
+  for (const w of [win, setWin, ...walls]) if (w && !w.isDestroyed()) w.webContents.send('media', media);
+}
+
+async function dataUrlFromUrl(u) {
+  try {
+    const r = await fetch(u); if (!r.ok) return null;
+    const b = Buffer.from(await r.arrayBuffer());
+    return `data:${r.headers.get('content-type') || 'image/jpeg'};base64,${b.toString('base64')}`;
+  } catch (e) { return null; }
+}
+async function itunesArt(artist, title) {
+  try {
+    const q = new URLSearchParams({ term: `${artist} ${title}`.trim(), entity: 'song', limit: '1' });
+    const j = await (await fetch('https://itunes.apple.com/search?' + q)).json();
+    const u = j.results && j.results[0] && j.results[0].artworkUrl100;
+    return u ? dataUrlFromUrl(u.replace('100x100', '600x600')) : null;
+  } catch (e) { return null; }
+}
+
+// Yeni durum geldiğinde: şarkı değiştiyse kapağı bul, herkese gönder
+async function update(r, getArt) {
+  if (!r) { if (media.title || media.source) { media = EMPTY(); artKey = ''; broadcast(); } return; }
+  Object.assign(media, { source: r.app, title: r.title, artist: r.artist, album: r.album, playing: r.playing, pos: r.pos, dur: r.dur });
+  const key = r.app + '|' + r.title + '|' + r.artist;
+  if (key === artKey) return broadcast();
+  artKey = key; media.art = null; broadcast();
+  const art = (await getArt(r)) || (r.title ? await itunesArt(r.artist, r.title) : null);
+  if (artKey === key) { media.art = art; broadcast(); }
+}
+
+/* ------------------------------------------------------------------ medya: Mac */
 const SEP = '\u001f';
 const run = (script, timeout = 3000) => new Promise(res => execFile('osascript', ['-e', script], { timeout }, (err, out) => res(err ? null : String(out).trim())));
 const running = name => new Promise(res => execFile('pgrep', ['-x', name], err => res(!err)));
 const num = s => { const v = parseFloat(String(s || '').replace(',', '.')); return isFinite(v) ? v : 0; };
 
-// Not: "tell application" yalnızca uygulama açıkken çalıştırılır; kapalı uygulamayı açmasın diye önce pgrep.
+// "tell application" yalnızca uygulama açıkken çalıştırılır; kapalı uygulamayı açmasın diye önce pgrep.
 const Q = {
   Spotify: `tell application "Spotify"
   set s to (player state as string)
@@ -168,35 +263,18 @@ end tell`,
   end try
 end tell`,
 };
-const CMD = {
-  Spotify: { pp: 'playpause', next: 'next track', prev: 'previous track' },
-  Music: { pp: 'playpause', next: 'next track', prev: 'previous track' },
-};
-
-let media = { source: null, title: '', artist: '', album: '', playing: false, pos: 0, dur: 0, art: null };
-let artKey = '', pollT = null;
+const MAC_CMD = { pp: 'playpause', next: 'next track', prev: 'previous track' };
 
 async function readApp(name) {
   if (!(await running(name))) return null;
   const out = await run(Q[name]);
-  if (!out || out === "stopped") return { app: name, stopped: true };
+  if (!out || out === 'stopped') return { app: name, stopped: true };
   const p = out.split(SEP);
   return { app: name, playing: p[0] === 'playing', title: p[1] || '', artist: p[2] || '', album: p[3] || '', dur: num(p[4]), pos: num(p[5]), artUrl: p[6] || '' };
 }
-
-async function dataUrlFromUrl(u) {
-  try {
-    const r = await fetch(u); if (!r.ok) return null;
-    const b = Buffer.from(await r.arrayBuffer());
-    return `data:${r.headers.get('content-type') || 'image/jpeg'};base64,${b.toString('base64')}`;
-  } catch (e) { return null; }
-}
-function sniff(b) { return b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : 'image/jpeg'; }
-
-async function fetchArt(r) {
+async function macArt(r) {
   if (r.app === 'Spotify' && r.artUrl) return dataUrlFromUrl(r.artUrl);
   if (r.app === 'Music') {
-    // önce yerel kapak, yoksa iTunes aramasından
     const f = path.join(os.tmpdir(), 'plak-mini-kapak');
     const ok = await run(`tell application "Music"
   try
@@ -210,88 +288,86 @@ set eof of f to 0
 write d to f
 close access f
 return "ok"`, 5000);
-    if (ok === 'ok') { try { const b = fs.readFileSync(f); if (b.length > 100) return `data:${sniff(b)};base64,${b.toString('base64')}`; } catch (e) {} }
-    try {
-      const q = new URLSearchParams({ term: `${r.artist} ${r.title}`, entity: 'song', limit: '1' });
-      const j = await (await fetch('https://itunes.apple.com/search?' + q)).json();
-      const u = j.results && j.results[0] && j.results[0].artworkUrl100;
-      if (u) return dataUrlFromUrl(u.replace('100x100', '600x600'));
-    } catch (e) {}
+    if (ok === 'ok') {
+      try { const b = fs.readFileSync(f); if (b.length > 100) return `data:${b[0] === 0x89 ? 'image/png' : 'image/jpeg'};base64,${b.toString('base64')}`; } catch (e) {}
+    }
   }
   return null;
 }
-
-function push(extra) { if (win) win.webContents.send('media', { ...media, ...extra }); }
-
-async function poll() {
+let pollT = null;
+async function macPoll() {
   clearTimeout(pollT);
-  const [sp, mu] = await Promise.all([readApp('Spotify'), readApp('Music')]);
-  const list = [sp, mu].filter(x => x && !x.stopped);
+  const list = (await Promise.all([readApp('Spotify'), readApp('Music')])).filter(x => x && !x.stopped);
   // çalan uygulama önce; ikisi de duruyorsa son kullanılan
   const r = list.find(x => x.playing) || list.find(x => x.app === media.source) || list[0] || null;
-  if (!r) {
-    if (media.title || media.source) { media = { source: null, title: '', artist: '', album: '', playing: false, pos: 0, dur: 0, art: null }; artKey = ''; push(); }
-  } else {
-    media.source = r.app; media.title = r.title; media.artist = r.artist; media.album = r.album;
-    media.playing = r.playing; media.pos = r.pos; media.dur = r.dur;
-    const key = r.app + '|' + r.title + '|' + r.artist;
-    if (key !== artKey) {
-      artKey = key; media.art = null; push();
-      const art = await fetchArt(r);
-      if (artKey === key) { media.art = art; push(); }
-    } else push();
-  }
-  pollT = setTimeout(poll, r ? 1000 : 2500);
+  await update(r, macArt);
+  pollT = setTimeout(macPoll, r ? 1000 : 2500);
 }
 
+/* ------------------------------------------------------------------ medya: Windows */
+let ps = null;
+function winStart() {
+  const script = fs.readFileSync(path.join(__dirname, 'gsmtc.ps1'), 'utf8');
+  ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true });
+  let buf = '';
+  ps.stdout.setEncoding('utf8');
+  ps.stdout.on('data', d => {
+    buf += d; let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith('{')) continue;
+      try {
+        const m = JSON.parse(line);
+        update(m.none || !m.title ? null : { app: m.app || 'windows', title: m.title, artist: m.artist, album: m.album, playing: m.playing, pos: m.pos, dur: m.dur }, async () => null);
+      } catch (e) {}
+    }
+  });
+  ps.on('exit', () => { ps = null; if (!quitting) setTimeout(winStart, 3000); });
+}
+
+/* ------------------------------------------------------------------ komutlar */
 async function control(c) {
-  if (!IS_MAC) return demo.cmd(c);
-  const appName = media.source;
-  if (!appName || !CMD[appName][c]) return;
-  await run(`tell application "${appName}" to ${CMD[appName][c]}`);
-  setTimeout(poll, 250);
+  if (IS_WIN) { if (ps) ps.stdin.write(c + '\n'); return; }
+  if (IS_MAC && media.source && MAC_CMD[c]) { await run(`tell application "${media.source}" to ${MAC_CMD[c]}`); setTimeout(macPoll, 250); }
 }
-
-/* ------------------------------------------------------------------ önizleme (Mac dışı) */
-const demo = {
-  list: [['Sonbahar Işıkları', 'Örnek Sanatçı', 214], ['Gece Treni', 'Başka Sanatçı', 187], ['Kıyı', 'Üçüncü Sanatçı', 241]],
-  i: 0, playing: true, pos: 12, at: Date.now(),
-  now() { return this.playing ? this.pos + (Date.now() - this.at) / 1000 : this.pos; },
-  send() {
-    const [title, artist, dur] = this.list[this.i];
-    media = { source: 'demo', title, artist, album: '', playing: this.playing, pos: this.now(), dur, art: null };
-    push();
-  },
-  cmd(c) {
-    if (c === 'pp') { this.pos = this.now(); this.at = Date.now(); this.playing = !this.playing; }
-    else { this.i = (this.i + (c === 'next' ? 1 : this.list.length - 1)) % this.list.length; this.pos = 0; this.at = Date.now(); }
-    this.send();
-  },
-};
 
 /* ------------------------------------------------------------------ başlat */
-ipcMain.on('ready', () => { sendCfg(); if (IS_MAC) poll(); else demo.send(); });
+let quitting = false, started = false;
+function startMedia() {
+  if (started) return; started = true;
+  if (IS_MAC) macPoll(); else if (IS_WIN) winStart();
+}
+ipcMain.on('ready', e => { if (win && e.sender === win.webContents) sendCfg(); e.sender.send('media', media); startMedia(); });
 ipcMain.on('cmd', (e, c) => control(c));
-ipcMain.on('set', (e, o) => { for (const k of ['lyrics']) if (k in o) cfg[k] = !!o[k]; save(); buildMenu(); });
+ipcMain.on('set', (e, o) => { if ('lyrics' in o) cfg.lyrics = !!o.lyrics; save(); buildMenu(); });
 ipcMain.on('menu', () => buildMenu().popup({ window: win }));
 ipcMain.on('size', (e, w, h) => {
   if (!(w > 50 && h > 50) || (w === content.w && h === content.h)) return;
   content = { w, h }; place();
-  if (!win.isVisible()) { win.showInactive(); applyTop(); buildMenu(); }
+  if (!win.isVisible() && cfg.mini) showMini();
 });
 
-app.on('second-instance', () => { if (win) { win.showInactive(); applyTop(); } });
+app.on('second-instance', () => { if (!cfg.mini) set('mini', true); else showMini(); });
+app.on('before-quit', () => { quitting = true; if (ps) ps.kill(); });
 app.whenReady().then(() => {
   if (IS_MAC && app.dock) app.dock.hide();     // Dock'ta görünmez, menü çubuğunda durur
-  createWindow();
+  createMini();
+  createWalls();
   tray = new Tray(trayIcon());
   tray.setToolTip('Plak Mini');
-  if (!IS_MAC) tray.on('click', () => { if (win.isVisible()) win.hide(); else { win.showInactive(); applyTop(); } buildMenu(); });
+  if (!IS_MAC) tray.on('click', () => set('mini', !(cfg.mini && win.isVisible())));
   buildMenu();
   place();
-  // içerik boyutu gelmezse yine de göster
-  setTimeout(() => { if (win && !win.isVisible()) { place(); win.showInactive(); applyTop(); buildMenu(); } }, 1500);
-  screen.on('display-metrics-changed', place);
-  screen.on('display-removed', place);
+  setTimeout(() => { if (cfg.mini && win && !win.isVisible()) { place(); showMini(); } }, 1500);
+  if (process.env.PLAK_TEST_WALL && WALL_HTML) openWallSettings();   // geliştirme: duvar kağıdı köprüsünü Mac'siz denemek için
+  const redo = () => {
+    place();
+    if (!IS_MAC || !cfg.wall) return;
+    const ds = screen.getAllDisplays();      // ekran sayısı aynıysa yalnızca boyutla, değiştiyse yeniden kur
+    if (ds.length === walls.length) ds.forEach((d, i) => walls[i].setBounds(d.bounds)); else createWalls();
+  };
+  screen.on('display-metrics-changed', redo);
+  screen.on('display-added', redo);
+  screen.on('display-removed', redo);
 });
-app.on('window-all-closed', () => app.quit());
+app.on('window-all-closed', () => {});        // ayar penceresi kapanınca uygulama kapanmasın

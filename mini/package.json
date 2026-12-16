@@ -8,7 +8,8 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist:mac": "electron-builder --mac --publish never"
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win portable --publish never"
   },
   "build": {
     "appId": "io.github.ayberkkr.plakmini",
@@ -16,7 +17,16 @@
     "files": [
       "main.js",
       "preload.js",
-      "mini.html"
+      "wall-preload.js",
+      "mini.html",
+      "gsmtc.ps1",
+      {
+        "from": "..",
+        "to": "wallpaper",
+        "filter": [
+          "index.html"
+        ]
+      }
     ],
     "afterPack": "./build/adhoc-sign.js",
     "mac": {
@@ -42,10 +52,25 @@
       "extendInfo": {
         "LSUIElement": true,
         "NSAppleEventsUsageDescription": "Plak Mini, çalan şarkının adını göstermek ve oynat/durdur yapmak için Spotify ve Müzik uygulamasıyla konuşur."
-      }
+      },
+      "artifactName": "Plak-Mini-${version}-${arch}.${ext}"
     },
     "dmg": {
       "sign": false
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "Plak-Mini-${version}-Windows.exe"
     }
   },
   "devDependencies": {

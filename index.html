@@ -156,6 +156,7 @@
   body.noanalyzer .an { display: none; }
   body.nobpm .bpm { display: none; }
   body.nobpm .an { grid-template-columns: 1fr; }
+  body.noaudio .an { display: none; } /* Mac: sistem sesi yok, spektrum/BPM gizli */
 
   .gear {
     position: absolute; right: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%;
@@ -616,7 +617,14 @@ function sceneObserve(energy) {
   if (sceneStat.n < 300 || bpmHist.length < 3) return;          // ~10 sn dinle
   sceneStat.decided = true;
   const avg = sceneStat.e / sceneStat.n, bpm = bpmShown || 110;
-  const mood = (bpm < 96 || avg < 0.10) ? 'calm' : (bpm >= 122 && avg > 0.2) ? 'energetic' : 'mid';
+  sceneDecide((bpm < 96 || avg < 0.10) ? 'calm' : (bpm >= 122 && avg > 0.2) ? 'energetic' : 'mid');
+}
+// Ses verisi olmayan yerde (Mac) sahne yalnızca kapak rengine ve şarkı adına göre seçilir
+function sceneDecideQuiet() {
+  if (S.bg.scene !== 'auto' || !st.has) return;
+  sceneStat.decided = true; sceneDecide('mid');
+}
+function sceneDecide(mood) {
   const [r, g, b] = rgbOf(coverAccent), hue = (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180 / Math.PI + 360) % 360;
   const fam = (hue < 50 || hue >= 320) ? 'warm' : hue < 170 ? 'green' : 'cool';
   const LIST = {
@@ -1069,6 +1077,7 @@ function setThumb(src) {
     const mx = Math.max(r, g, b, 1), k = 215 / mx;
     r = Math.min(255, r * k * 0.85 + 30); g = Math.min(255, g * k * 0.85 + 30); b = Math.min(255, b * k * 0.85 + 30);
     coverAccent = `rgb(${r | 0}, ${g | 0}, ${b | 0})`;
+    if (HOST && !HOST.audio) { sceneReset(); sceneDecideQuiet(); }
     if (S.general.accent === 'cover') apply(); else { renderScene(); renderCardFlowers(); buildParticles(); }
   };
   img.src = src;
@@ -1272,8 +1281,15 @@ setInterval(() => { if (!st.paused) { tickClock(); if (st.playing) tickTime(); }
 setInterval(() => { if (!st.paused && st.playing) tickLyrics(); }, 100);
 
 /* ======================================================================
-   WALLPAPER ENGINE
+   WALLPAPER ENGINE (Mac'te Plak Mini aynı API'yi taklit eder: window.plakHost)
    ====================================================================== */
+const HOST = window.plakHost || null;
+if (HOST && !HOST.audio) body.classList.add('noaudio');
+// Ayarlar başka pencereden değişirse (Mac ayar penceresi) hemen uygula
+addEventListener('storage', e => {
+  if (e.key !== KEY) return;
+  try { const v = JSON.parse(e.newValue); if (v) for (const t in DEF) S[t] = Object.assign({}, DEF[t], v[t] || {}); apply(); } catch (err) {}
+});
 window.wallpaperPropertyListener = {
   applyUserProperties() {},
   setPaused(p) { st.paused = p; body.classList.toggle('wepaused', p); if (!p) { tickClock(true); tickTime(); } },

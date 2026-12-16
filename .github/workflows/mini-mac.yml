@@ -1,4 +1,4 @@
-name: Plak Mini (Mac)
+name: Plak Mini (Mac + Windows)
 
 on:
   workflow_dispatch:
@@ -37,3 +37,26 @@ jobs:
           files: |
             mini/dist/*.dmg
             mini/dist/*.zip
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: mini
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mini/package-lock.json
+      - run: npm ci
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plak-mini-windows
+          path: mini/dist/*.exe
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mini/dist/*.exe

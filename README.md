@@ -30,9 +30,9 @@ Wallpaper Engine için siyah zeminli, dönen plaklı bir müzik paneli. Spotify'
 
 Şarkı bilgisi gelmezse Wallpaper Engine ayarlarında medya entegrasyonunun, ayar paneli açılmazsa fare girişinin açık olduğundan emin ol.
 
-## Mac için: Plak Mini
+## Plak Mini (Mac ve Windows)
 
-Wallpaper Engine Mac'te yok. Mac için ayrı bir küçük uygulama var: **Plak Mini**. Her zaman üstte duran küçük bir kart, pencereler açıkken de görünür.
+**Plak Mini** her zaman üstte duran küçük bir kart, pencereler açıkken de görünür. Wallpaper Engine Mac'te olmadığı için Mac'te bu uygulama **duvar kağıdını da** masaüstünün arkasına yerleştirir. Duvar kağıdının ayarları menüdeki "Duvar kağıdı ayarları…" ile açılır. Windows'ta duvar kağıdı Wallpaper Engine'de kalır, Plak Mini yalnızca mini oynatıcıdır.
 
 ![Plak Mini](docs/mini.png)
 
@@ -40,11 +40,13 @@ Wallpaper Engine Mac'te yok. Mac için ayrı bir küçük uygulama var: **Plak M
 - Sözler varsayılan olarak kapalıdır. ☰ düğmesiyle açılır, açılınca kart aşağı doğru uzar. Kart ekranın alt yarısındaysa yukarı doğru uzar.
 - **Konum:** ⋯ menüsünden sağ üst, sol üst, sağ alt ya da sol alt seçilebilir. Kartı sürükleyip istediğin yere de bırakabilirsin. Köşeye yakın bırakırsan köşeye yapışır.
 - Menüde boyut, plak hızı, panel rengi, "her zaman üstte" ve "bilgisayar açılınca başlat" seçenekleri var. Aynı menü menü çubuğundaki plak simgesinde de var. Uygulama Dock'ta görünmez.
-- Şarkı bilgisi **Spotify** ve **Müzik (Apple Music)** uygulamalarından gelir. Mac sistem sesini dışarıya vermediği için BPM ve spektrum bu sürümde yok.
+- Mac'te şarkı bilgisi **Spotify** ve **Müzik (Apple Music)** uygulamalarından gelir. Mac sistem sesini dışarıya vermediği için Mac'te BPM ve spektrum yok. Windows'ta Spotify, tarayıcı ya da medya kontrolünü destekleyen her uygulama çalışır.
 
-**Kurulum**
+**Windows'ta kurulum:** [Releases](../../releases) sayfasından `Plak-Mini-…-Windows.exe` dosyasını indir ve çift tıkla. Windows "tanınmayan uygulama" uyarısı verirse **Ek bilgi → Yine de çalıştır** de.
 
-1. [Releases](../../releases) sayfasından `Plak Mini-…-arm64.dmg` dosyasını indir (M1/M2/M3/M4 Mac). Intel Mac için adında `arm64` olmayan dosyayı indir.
+**Mac'te kurulum**
+
+1. [Releases](../../releases) sayfasından `Plak-Mini-…-arm64.dmg` dosyasını indir (M1/M2/M3/M4 Mac). Intel Mac için adında `arm64` olmayan dosyayı indir.
 2. Uygulamayı **Uygulamalar** klasörüne sürükle.
 3. Uygulama Apple'a ücretli geliştirici hesabıyla imzalatılmadığı için ilk açılıştan önce Terminal'de bir kez şunu çalıştır:
    ```
@@ -52,7 +54,7 @@ Wallpaper Engine Mac'te yok. Mac için ayrı bir küçük uygulama var: **Plak M
    ```
 4. Uygulamayı aç. İlk şarkıda Mac, "Plak Mini, Spotify'ı denetlemek istiyor" diye sorar: **İzin Ver**. Sonradan değiştirmek için: Sistem Ayarları → Gizlilik ve Güvenlik → Otomasyon.
 
-Kaynak kodu `mini/` klasöründe (Electron). Kendin derlemek için: `cd mini && npm install && npm run dist:mac`.
+Kaynak kodu `mini/` klasöründe (Electron). Kendin derlemek için: `cd mini && npm install && npm run dist:mac` (Windows'ta `dist:win`).
 
 ## Performans
 
@@ -63,7 +65,7 @@ Kaynak kodu `mini/` klasöründe (Electron). Kendin derlemek için: `cd mini && 
 
 ## Gizlilik
 
-İnternete giden tek istek şarkı sözü aramasıdır: çalan şarkının adı ve sanatçısı `lrclib.net` adresine gönderilir. Plak Mini bunlara ek olarak şarkının kapağını indirir. Kapak Spotify'dan, Apple Music'te yerel kapak yoksa iTunes aramasından gelir. Ayarlar dışarı gönderilmez, yalnızca bilgisayarında saklanır. Sözleri ayarlardan kapatabilirsin.
+İnternete giden tek istek şarkı sözü aramasıdır: çalan şarkının adı ve sanatçısı `lrclib.net` adresine gönderilir. Plak Mini bunlara ek olarak şarkının kapağını indirir. Kapak Mac'te Spotify'dan gelir. Apple Music'te yerel kapak yoksa ve Windows'ta kapak iTunes aramasından bulunur. Ayarlar dışarı gönderilmez, yalnızca bilgisayarında saklanır. Sözleri ayarlardan kapatabilirsin.
 
 ## Bilinen durum
 
@@ -79,7 +81,7 @@ A black, vinyl-style music panel for **Wallpaper Engine**. It shows whatever is 
 - 15 translucent background scenes picked from the song's tempo, energy and cover colour, with optional snow, rain, fireflies or petals.
 - Colour and mono themes, custom panel colour, and per-element size and X/Y position. All settings are in the in-wallpaper gear menu.
 - **Install:** download the ZIP, then in Wallpaper Engine choose **Open Wallpaper** and pick `project.json`.
-- **Mac:** Wallpaper Engine is Windows-only, so `mini/` holds **Plak Mini**, a small always-on-top player for macOS (Spotify and Apple Music, spinning vinyl, play/pause, optional lyrics). Get the `.dmg` from Releases and run `xattr -cr "/Applications/Plak Mini.app"` once before the first launch, because the app is unsigned.
+- **Plak Mini** (`mini/`): a small always-on-top player for macOS and Windows (spinning vinyl, play/pause, optional lyrics). On macOS it also places the wallpaper behind the desktop, since Wallpaper Engine is Windows-only. Downloads are on the Releases page. On macOS, run `xattr -cr "/Applications/Plak Mini.app"` once before the first launch, because the app is unsigned.
 - **Live preview** with fake data: https://ayberkkr.github.io/wallpaper-music/
 
 ## Lisans / License

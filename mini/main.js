@@ -26,7 +26,7 @@ const WALL_HTML = [path.join(__dirname, 'wallpaper', 'index.html'), path.join(__
 
 const SCALE = { s: 0.85, m: 1, l: 1.25 };
 const MARGIN = 12;
-let win = null, tray = null, walls = [], setWin = null;
+let win = null, tray = null, walls = [], setWin = null, menuNoJs = false;
 let content = { w: 356, h: 128 };   // CSS piksel; mini.html bildirir
 let placing = 0;                    // programla taşırken 'moved' olayını yok say
 
@@ -182,6 +182,11 @@ function buildMenu() {
       check('Masaüstü duvar kağıdı', 'wall'),
       { label: 'Duvar kağıdı ayarları…', enabled: !!cfg.wall, click: openWallSettings },
     ] : []),
+    ...(menuNoJs ? [
+      { type: 'separator' },
+      { label: 'YouTube: oynat/durdur ve süre için tarayıcıda', enabled: false },
+      { label: '"Apple Events\'ten JavaScript\'e izin ver" ayarını aç', enabled: false },
+    ] : []),
     { type: 'separator' },
     { label: 'Bilgisayar açılınca başlat', type: 'checkbox', checked: loginItem(), click: m => { loginItem(m.checked); buildMenu(); } },
     { label: 'Çıkış', click: () => app.quit() },
@@ -280,6 +285,7 @@ async function readApp(name) {
   return { app: name, playing: p[0] === 'playing', title: p[1] || '', artist: p[2] || '', album: p[3] || '', dur: num(p[4]), pos: num(p[5]), artUrl: p[6] || '' };
 }
 async function macArt(r) {
+  if (r.url && r.artUrl) return dataUrlFromUrl(r.artUrl);
   if (r.app === 'Spotify' && r.artUrl) return dataUrlFromUrl(r.artUrl);
   if (r.app === 'Music') {
     const f = path.join(os.tmpdir(), 'plak-mini-kapak');
@@ -301,13 +307,96 @@ return "ok"`, 5000);
   }
   return null;
 }
-let pollT = null;
+
+/* ------------------------------------------------------------------ medya: Mac tarayıcıda YouTube */
+// Tarayıcıda "Apple Events'ten JavaScript'e izin ver" açıksa sekmedeki videodan tam bilgi okunur
+// (durum, süre, kapak, oynat/durdur). Kapalıysa yalnızca sekme başlığı kullanılır.
+const BROWSERS = [
+  { app: 'Google Chrome', kind: 'chrome' }, { app: 'Brave Browser', kind: 'chrome' },
+  { app: 'Microsoft Edge', kind: 'chrome' }, { app: 'Arc', kind: 'chrome' }, { app: 'Safari', kind: 'safari' },
+];
+const RS = '\u001e';
+const YT_READ = "(function(){var v=document.querySelector('video');if(!v)return '';var m=navigator.mediaSession&&navigator.mediaSession.metadata;var a=m&&m.artwork&&m.artwork.length?m.artwork[m.artwork.length-1].src:'';return [v.paused?'paused':'playing',m&&m.title?m.title:document.title,m&&m.artist?m.artist:'',m&&m.album?m.album:'',isFinite(v.duration)?v.duration:0,v.currentTime||0,a].join(String.fromCharCode(31));})()";
+const YT_CMD = {
+  pp: "(function(){var v=document.querySelector('video');if(v){if(v.paused)v.play();else v.pause();}return 'ok';})()",
+  next: "(function(){var b=document.querySelector('ytmusic-player-bar .next-button, .ytp-next-button');if(b)b.click();return 'ok';})()",
+  prev: "(function(){var b=document.querySelector('ytmusic-player-bar .previous-button');var v=document.querySelector('video');if(b)b.click();else if(v)v.currentTime=0;return 'ok';})()",
+};
+const isYT = "(u contains \"youtube.com/watch\" or u contains \"music.youtube.com/watch\")";
+function browserReadScript(b) {
+  const tabTitle = b.kind === 'safari' ? 'name of t' : 'title of t';
+  const exec = b.kind === 'safari' ? `do JavaScript "${YT_READ}" in t` : `execute t javascript "${YT_READ}"`;
+  return `tell application "${b.app}"
+  set out to ""
+  repeat with w in windows
+    repeat with t in tabs of w
+      set u to URL of t
+      if ${isYT} then
+        try
+          set r to ${exec}
+        on error
+          set r to "nojs${SEP}" & (${tabTitle})
+        end try
+        set out to out & u & "${SEP}" & r & "${RS}"
+      end if
+    end repeat
+  end repeat
+  return out
+end tell`;
+}
+function cleanYT(t, a) {
+  t = (t || '').replace(/^\(\d+\)\s*/, '').replace(/\s*[-–]\s*YouTube( Music)?$/i, '');
+  a = (a || '').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim();
+  const m = t.match(/^(.+?)\s+[-–—]\s+(.+)$/);              // "Sanatçı - Şarkı" biçimi
+  if (m) { a = m[1].trim(); t = m[2]; }
+  t = t.replace(/\s*[\(\[][^\)\]]*(official|video|lyrics?|audio|visuali[sz]er|klip|resmi|hd|4k|mv)[^\)\]]*[\)\]]/ig, '').replace(/\s*\|.*$/, '').trim();
+  return { title: t, artist: a };
+}
+let ytNoJs = false;
+async function readBrowser(b) {
+  if (!(await running(b.app))) return [];
+  const out = await run(browserReadScript(b), 4000);
+  if (!out) return [];
+  return out.split(RS).filter(Boolean).map(row => {
+    const [url, state, title, artist, album, dur, pos, art] = row.split(SEP);
+    if (!state) return null;                                // video henüz yok
+    const nojs = state === 'nojs', c = cleanYT(title, nojs ? '' : artist);
+    if (nojs) ytNoJs = true;
+    const id = (url.match(/[?&]v=([\w-]{6,})/) || [])[1];
+    return { app: b.app, kind: b.kind, url, nojs, playing: nojs ? true : state === 'playing', title: c.title, artist: c.artist,
+             album: nojs ? '' : (album || ''), dur: nojs ? 0 : num(dur), pos: nojs ? 0 : num(pos),
+             artUrl: (!nojs && art) || (id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : '') };
+  }).filter(Boolean);
+}
+async function browserCmd(r, c) {
+  const b = BROWSERS.find(x => x.app === r.app); if (!b || r.nojs) return;
+  const url = r.url.replace(/"/g, '%22');
+  const exec = b.kind === 'safari' ? `do JavaScript "${YT_CMD[c]}" in t` : `execute t javascript "${YT_CMD[c]}"`;
+  await run(`tell application "${b.app}"
+  repeat with w in windows
+    repeat with t in tabs of w
+      if (URL of t) is "${url}" then
+        ${exec}
+        return "ok"
+      end if
+    end repeat
+  end repeat
+end tell`);
+}
+let pollT = null, lastPick = null;
 async function macPoll() {
   clearTimeout(pollT);
-  const list = (await Promise.all([readApp('Spotify'), readApp('Music')])).filter(x => x && !x.stopped);
-  // çalan uygulama önce; ikisi de duruyorsa son kullanılan
-  const r = list.find(x => x.playing) || list.find(x => x.app === media.source) || list[0] || null;
-  await update(r, macArt);
+  ytNoJs = false;
+  const [sp, mu, ...br] = await Promise.all([readApp('Spotify'), readApp('Music'), ...BROWSERS.map(readBrowser)]);
+  const apps = [sp, mu].filter(x => x && !x.stopped), tabs = br.flat();
+  const same = x => lastPick && x.app === lastPick.app && (x.url || '') === (lastPick.url || '');
+  // önce gerçekten çalan (uygulama ya da sekme), sonra son kullanılan, sonra duraklatılmış uygulama;
+  // JavaScript izni olmayan sekmeler (durumu bilinmiyor) en sona kalır
+  const r = apps.find(x => x.playing) || tabs.find(x => x.playing && !x.nojs) || apps.concat(tabs).find(same)
+         || apps[0] || tabs.find(x => !x.nojs) || tabs[0] || null;
+  lastPick = r;
+  if (ytNoJs !== menuNoJs) { menuNoJs = ytNoJs; buildMenu(); }
+  await update(r && r.url ? { ...r, app: r.app + ' ' + r.url } : r, macArt);
   pollT = setTimeout(macPoll, r ? 1000 : 2500);
 }
 
@@ -335,7 +424,11 @@ function winStart() {
 /* ------------------------------------------------------------------ komutlar */
 async function control(c) {
   if (IS_WIN) { if (ps) ps.stdin.write(c + '\n'); return; }
-  if (IS_MAC && media.source && MAC_CMD[c]) { await run(`tell application "${media.source}" to ${MAC_CMD[c]}`); setTimeout(macPoll, 250); }
+  if (IS_MAC && lastPick) {
+    if (lastPick.url) await browserCmd(lastPick, c);
+    else if (MAC_CMD[c]) await run(`tell application "${lastPick.app}" to ${MAC_CMD[c]}`);
+    setTimeout(macPoll, 300);
+  }
 }
 
 /* ------------------------------------------------------------------ başlat */

@@ -41,7 +41,7 @@ Wallpaper Engine için siyah zeminli, dönen plaklı bir müzik paneli. Spotify'
 - Sözler varsayılan olarak kapalıdır. ☰ düğmesiyle açılır, açılınca kart aşağı doğru uzar. Kart ekranın alt yarısındaysa yukarı doğru uzar.
 - **Konum:** ⋯ menüsünden sağ üst, sol üst, sağ alt ya da sol alt seçilebilir. Kartı sürükleyip istediğin yere de bırakabilirsin. Köşeye yakın bırakırsan köşeye yapışır.
 - Menüde boyut, plak hızı, panel rengi, "her zaman üstte" ve "bilgisayar açılınca başlat" seçenekleri var. Aynı menü menü çubuğundaki plak simgesinde de var. Uygulama Dock'ta görünmez.
-- Mac'te şarkı bilgisi **Spotify** ve **Müzik (Apple Music)** uygulamalarından gelir. Mac sistem sesini dışarıya vermediği için Mac'te BPM ve spektrum yok. Windows'ta Spotify, tarayıcı ya da medya kontrolünü destekleyen her uygulama çalışır.
+- Mac'te şarkı bilgisi **Spotify**, **Müzik (Apple Music)** ve tarayıcıda açık **YouTube / YouTube Music** sekmesinden gelir (Chrome, Brave, Edge, Arc, Safari). Mac sistem sesini dışarıya vermediği için Mac'te BPM ve spektrum yok. Windows'ta Spotify, tarayıcı ya da medya kontrolünü destekleyen her uygulama çalışır.
 
 **Windows'ta kurulum:** [Releases](../../releases) sayfasından `Plak-Mini-…-Windows.exe` dosyasını indir ve çift tıkla. Windows "tanınmayan uygulama" uyarısı verirse **Ek bilgi → Yine de çalıştır** de.
 
@@ -54,6 +54,9 @@ Wallpaper Engine için siyah zeminli, dönen plaklı bir müzik paneli. Spotify'
    xattr -cr "/Applications/Plak Mini.app"
    ```
 4. Uygulamayı aç. İlk şarkıda Mac, "Plak Mini, Spotify'ı denetlemek istiyor" diye sorar: **İzin Ver**. Sonradan değiştirmek için: Sistem Ayarları → Gizlilik ve Güvenlik → Otomasyon.
+5. YouTube'u tarayıcıda dinliyorsan tarayıcıda bir kez şu ayarı aç. Açmazsan yalnızca şarkı adı ve kapak gelir, oynat/durdur ve süre çalışmaz.
+   - **Chrome / Brave / Edge:** Menü çubuğunda Görünüm → Geliştirici → **Apple Events'ten JavaScript'e izin ver**
+   - **Safari:** Ayarlar → Gelişmiş → "Web geliştiricileri için özellikleri göster", sonra Geliştir menüsü → **Apple Events'ten JavaScript'e izin ver**
 
 Kaynak kodu `mini/` klasöründe (Electron). Kendin derlemek için: `cd mini && npm install && npm run dist:mac` (Windows'ta `dist:win`).
 

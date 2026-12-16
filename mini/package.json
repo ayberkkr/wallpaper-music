@@ -1,7 +1,7 @@
 {
   "name": "plak-mini",
   "productName": "Plak Mini",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Her zaman üstte duran küçük müzik kartı: dönen plak, oynat/durdur, isteğe bağlı sözler",
   "author": "Ayberk Kar",
   "license": "MIT",
@@ -51,7 +51,7 @@
       ],
       "extendInfo": {
         "LSUIElement": true,
-        "NSAppleEventsUsageDescription": "Plak Mini, çalan şarkının adını göstermek ve oynat/durdur yapmak için Spotify ve Müzik uygulamasıyla konuşur."
+        "NSAppleEventsUsageDescription": "Plak Mini, çalan şarkıyı göstermek ve oynat/durdur yapmak için Spotify, Müzik ve tarayıcıdaki YouTube sekmesiyle konuşur."
       },
       "artifactName": "Plak-Mini-${version}-${arch}.${ext}"
     },

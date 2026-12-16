@@ -6,6 +6,10 @@ Wallpaper Engine için siyah zeminli, dönen plaklı bir müzik paneli. Spotify'
 
 ![Önizleme](docs/preview.jpg)
 
+Benim masaüstüm: arka planda kendi resmim, üstünde duvar kağıdı ve sol üstte Plak Mini.
+
+![Örnek masaüstü](docs/ornek-masaustu.jpg)
+
 ## Özellikler
 
 - **Dönen plak:** Şarkının kapağı plağın üstünde döner, müzik başlayınca pikap kolu plağa iner. Plak hızı %5–100 arası ayarlanır.
@@ -15,6 +19,7 @@ Wallpaper Engine için siyah zeminli, dönen plaklı bir müzik paneli. Spotify'
 - **Saat ve tarih:** Alt köşede durur.
 - **Panelde çiçekler:** Şeffaf, hafifçe sallanan kır çiçekleri.
 - **Müziğe göre arka plan:** 15 şeffaf sahne var: gece, deniz, şehir, dağlar, orman, kutup ışıkları, galaksi, çöl, sakura, bahçe, bulutlar, tepeler, ışıklar ve soyut. Sahne şarkının temposuna, enerjisine ve kapak rengine göre seçilir. Yanında kar, yağmur, ateş böceği ya da düşen yapraklar olabilir.
+- **Kendi resmin ya da videon:** Sahne yerine kendi resmini (jpg, png, gif, webp) ya da videonu (mp4, webm) koyabilirsin. Kar, yağmur, arka ışık, plak ve saat üstünde çalışmaya devam eder. Karartma, bulanıklık ve yerleşim (ekranı doldur / sığdır) ayarlanır.
 - **Renkler:** Renkli veya siyah-beyaz tema seçilebilir. Panel rengi için 8 hazır renk ve özel ton ayarı var. Yazı ve vurgu rengi de değişir.
 - **Ayar paneli:** Duvar kağıdının içinde, sol alttaki çark simgesinden açılır. Her öğenin boyutu ve X/Y konumu ayrı ayarlanır. Ayarlar kaydedilir.
 
@@ -29,6 +34,15 @@ Wallpaper Engine için siyah zeminli, dönen plaklı bir müzik paneli. Spotify'
 3. Spotify'da ya da başka bir uygulamada müzik çal.
 
 Şarkı bilgisi gelmezse Wallpaper Engine ayarlarında medya entegrasyonunun, ayar paneli açılmazsa fare girişinin açık olduğundan emin ol.
+
+## Kendi resmini koymak
+
+1. Duvar kağıdındaki çark simgesinden **Arka plan** sekmesini aç ve Sahne'de **Kendi resmim**'i seç.
+2. **Wallpaper Engine'de:** WE penceresinde bu duvar kağıdına tıkla. Sağdaki **Özellikler** bölümünde **Arka plan resmi** ya da **Arka plan videosu** alanından dosyanı seç. WE, duvar kağıdının içinden dosya penceresi açılmasına izin vermediği için seçim buradan yapılır. Alanlar görünmezse WE'yi bir kez kapatıp aç.
+3. **Mac'te (Plak Mini):** Duvar kağıdı ayarlarında **Dosya seç…** düğmesiyle seçilir.
+4. Kar istersen **Uçuşanlar → Kar**'ı seç, yoğunluğunu **Uçuşan sayısı** ile ayarla.
+
+Seçtiğin dosya bilgisayarından okunur, hiçbir yere yüklenmez. Dosyayı taşır ya da silersen ekranın üstünde "Arka plan dosyası açılamadı" notu çıkar. O zaman yeniden seçmen gerekir.
 
 ## Plak Mini (Mac ve Windows)
 
@@ -62,7 +76,7 @@ Kaynak kodu `mini/` klasöründe (Electron). Kendin derlemek için: `cd mini && 
 
 ## Performans
 
-- Bulanıklaştırma (blur) ya da cam efekti yok. Arka plan sahneleri ve çiçekler yalnızca ayar değiştiğinde bir kez çizilir, sonra sadece CSS ile hareket eder.
+- Cam efekti yok, bulanıklaştırma yalnızca kendi resmine sen açarsan uygulanır. Arka plan sahneleri ve çiçekler yalnızca ayar değiştiğinde bir kez çizilir, sonra sadece CSS ile hareket eder.
 - Spektrumun FPS sınırı ayarlanabilir: 20, 30 veya 60.
 - Müzik durunca çizim de durur.
 - Wallpaper Engine'de "başka uygulama tam ekrandayken duraklat" açıksa oyun oynarken tamamen durur.
@@ -83,6 +97,7 @@ A black, vinyl-style music panel for **Wallpaper Engine**. It shows whatever is 
 
 - Spinning picture-disc vinyl with a tonearm, BPM estimation, spectrum, synced karaoke lyrics (lrclib.net) and a clock.
 - 15 translucent background scenes picked from the song's tempo, energy and cover colour, with optional snow, rain, fireflies or petals.
+- **Your own image or video** as the background (Background → Scene → "Kendi resmim"). In Wallpaper Engine, pick the file from the wallpaper's **Properties** panel ("Arka plan resmi" / "Arka plan videosu"); snow, rain and glow keep running on top.
 - Colour and mono themes, custom panel colour, and per-element size and X/Y position. All settings are in the in-wallpaper gear menu.
 - **Install:** download the ZIP, then in Wallpaper Engine choose **Open Wallpaper** and pick `project.json`.
 - **Plak Mini** (`mini/`): a small always-on-top player for macOS and Windows (spinning vinyl, play/pause, optional lyrics). On macOS it also places the wallpaper behind the desktop, since Wallpaper Engine is Windows-only. Downloads are on the Releases page. On macOS, run `xattr -cr "/Applications/Plak Mini.app"` once before the first launch, because the app is unsigned.

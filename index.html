@@ -68,6 +68,14 @@
   body.sceneanim .scene { animation: breathe 38s ease-in-out infinite alternate; }
   @keyframes breathe { from { transform: translate3d(-0.8%, 0.6%, 0) scale(1); } to { transform: translate3d(0.8%, -0.6%, 0) scale(1.03); } }
   body.still #cardFl, body.wepaused #cardFl, body.still .scene, body.wepaused .scene { animation-play-state: paused; }
+  /* Kendi resmim / videom: sahnelerin yerine geçer, uçuşanlar ve ışık üstünde kalır */
+  #custBg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.5s ease; }
+  #custBg.on { opacity: 1; }
+  #custBg img, #custBg video { position: absolute; inset: 0; width: 100%; height: 100%; display: none; object-fit: var(--cfit, cover);
+    filter: blur(var(--cblur, 0px)); transform: scale(var(--cscale, 1)); }
+  #custBg.img img, #custBg.vid video { display: block; }
+  #custErr { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); max-width: 80vw; padding: 8px 14px; border-radius: 10px; background: rgba(20, 16, 14, 0.9); color: #f1ece4; font-size: 13px; z-index: 50; pointer-events: none; }
+  #custBg::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--dim, 0.25); }
 
   /* ================= Konumlanan öğeler ================= */
   .el { position: fixed; transform: translate(-50%, -50%) scale(var(--s, 1)); transform-origin: center; }
@@ -244,6 +252,7 @@
 </style>
 </head>
 <body>
+  <div id="custBg"><img id="custImg" alt=""><video id="custVid" muted loop playsinline></video></div>
   <canvas class="scene" id="scA"></canvas>
   <canvas class="scene" id="scB"></canvas>
   <div id="glow"></div>
@@ -327,7 +336,7 @@ const body = document.body;
    AYARLAR
    ====================================================================== */
 const DEF = {
-  bg:      { anim: true, scene: 'auto', scAlpha: 30, scBlur: 2, float: 'auto', particles: 30, glow: 35, react: true },
+  bg:      { anim: true, scene: 'auto', scAlpha: 30, scBlur: 2, float: 'auto', particles: 30, glow: 35, react: true, custFit: 'cover', custDim: 25, custBlur: 0 },
   player:  { show: true, size: 100, x: 50, y: 42, vinyl: true, disc: 'picture', speed: 15,
              flowers: true, flAlpha: 30, flBlur: 1.5, flDensity: 'mid', flColor: 'pastel', sway: true, seed: 7 },
   analyzer:{ show: true, bars: 48, sens: 100, bpm: true },
@@ -356,9 +365,16 @@ const ICON = {
 const TABS = [
   { id: 'bg', name: 'Arka plan', rows: [
     { k: 'anim', t: 'toggle', l: 'Animasyon' },
-    { k: 'scene', t: 'chips', l: 'Sahne', o: [['auto', 'Müziğe göre'], ['night', 'Gece'], ['ocean', 'Deniz'], ['city', 'Şehir'], ['mountains', 'Dağlar'], ['forest', 'Orman'], ['aurora', 'Kutup ışıkları'], ['galaxy', 'Galaksi'], ['desert', 'Çöl'], ['sakura', 'Sakura'], ['garden', 'Bahçe'], ['clouds', 'Bulutlar'], ['waves', 'Tepeler'], ['bokeh', 'Işıklar'], ['lines', 'Soyut'], ['none', 'Kapalı']] },
-    { k: 'scAlpha', t: 'slider', l: 'Görünürlük', min: 5, max: 80, step: 1, u: '%' },
-    { k: 'scBlur', t: 'slider', l: 'Yumuşaklık', min: 0, max: 10, step: 0.5, u: ' px' },
+    { k: 'scene', t: 'chips', l: 'Sahne', o: [['auto', 'Müziğe göre'], ['custom', 'Kendi resmim'], ['night', 'Gece'], ['ocean', 'Deniz'], ['city', 'Şehir'], ['mountains', 'Dağlar'], ['forest', 'Orman'], ['aurora', 'Kutup ışıkları'], ['galaxy', 'Galaksi'], ['desert', 'Çöl'], ['sakura', 'Sakura'], ['garden', 'Bahçe'], ['clouds', 'Bulutlar'], ['waves', 'Tepeler'], ['bokeh', 'Işıklar'], ['lines', 'Soyut'], ['none', 'Kapalı']] },
+    { t: 'button', l: 'Resim / video', b: 'Dosya seç…', fn: () => pickCustom(), when: () => S.bg.scene === 'custom' && !(isWE && !HOST) },
+    { note: 'Resmi seçmek için: Wallpaper Engine penceresini aç → bu duvar kağıdına tıkla → sağdaki Özellikler bölümünde "Arka plan resmi" (ya da "Arka plan videosu") yanındaki düğmeye basıp dosyanı seç. (Wallpaper Engine, duvar kağıdının içinden dosya penceresi açılmasına izin vermiyor.)', when: () => S.bg.scene === 'custom' && isWE && !HOST },
+    { t: 'button', l: 'Seçili dosya', b: 'Kaldır', fn: () => custClear(), when: () => S.bg.scene === 'custom' && !!cust.url },
+    { k: 'custFit', t: 'chips', l: 'Yerleşim', o: [['cover', 'Ekranı doldur'], ['contain', 'Sığdır']], when: () => S.bg.scene === 'custom' },
+    { k: 'custDim', t: 'slider', l: 'Karartma', min: 0, max: 85, step: 1, u: '%', when: () => S.bg.scene === 'custom' },
+    { k: 'custBlur', t: 'slider', l: 'Bulanıklık', min: 0, max: 20, step: 0.5, u: ' px', when: () => S.bg.scene === 'custom' },
+    { note: 'Kendi resmim: resim (jpg/png/gif/webp) ya da video (mp4/webm) seç; kar, yağmur, ışık ve plak üstünde çalışmaya devam eder. Kar istiyorsan aşağıdaki Uçuşanlar\'dan Kar\'ı seç.', when: () => S.bg.scene === 'custom' },
+    { k: 'scAlpha', t: 'slider', l: 'Görünürlük', min: 5, max: 80, step: 1, u: '%', when: () => S.bg.scene !== 'custom' },
+    { k: 'scBlur', t: 'slider', l: 'Yumuşaklık', min: 0, max: 10, step: 0.5, u: ' px', when: () => S.bg.scene !== 'custom' },
     { k: 'float', t: 'chips', l: 'Uçuşanlar', o: [['auto', 'Sahneye göre'], ['petal', 'Yaprak'], ['snow', 'Kar'], ['rain', 'Yağmur'], ['firefly', 'Ateş böceği'], ['dust', 'Toz'], ['none', 'Kapalı']] },
     { k: 'particles', t: 'slider', l: 'Uçuşan sayısı', min: 0, max: 120, step: 5, u: '' },
     { k: 'glow', t: 'slider', l: 'Arka ışık', min: 0, max: 100, step: 5, u: '%' },
@@ -887,9 +903,10 @@ const SCENES = {
 function renderScene() {
   const name = S.bg.scene === 'auto' ? autoScene : S.bg.scene;
   body.classList.toggle('sceneanim', S.bg.anim);
+  renderCustom();
   const A = $('scA'), B = $('scB'), alpha = (S.bg.scAlpha / 100).toFixed(3);
   if (!sceneFront) sceneFront = A;
-  if (name === 'none') { A.style.opacity = B.style.opacity = 0; sceneKey = 'none'; return; }
+  if (name === 'none' || name === 'custom') { A.style.opacity = B.style.opacity = 0; sceneKey = name; return; }
   const W = Math.round(innerWidth * 1.06), H = Math.round(innerHeight * 1.06);
   const key = [name, W, H, S.bg.scBlur, tone()].join('|');
   if (key === sceneKey) { sceneFront.style.opacity = alpha; return; }
@@ -901,6 +918,99 @@ function renderScene() {
   SCENES[name](ctx, W, H, rng(seed), S.bg.scBlur, scenePal());
   cv.style.opacity = alpha; if (other !== cv) other.style.opacity = 0;
   sceneFront = cv;
+}
+
+/* ---------- Kendi resmim / videom ----------
+   İki kaynak: (1) panelden seçilen dosya → IndexedDB'de saklanır,
+   (2) Wallpaper Engine Özellikler'deki dosya alanı → yol olarak saklanır. Son seçilen geçerli. */
+const CB_KEY = 'plak-bg-src', CBW_KEY = 'plak-bg-we', VID_EXT = /\.(mp4|webm|ogv|ogg|mov|m4v)$/i;
+const cust = { url: '', kind: '', gen: 0 };
+const readJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+function idbOpen() {
+  return new Promise((res, rej) => { const r = indexedDB.open('plak-bg', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function idbGet() { const d = await idbOpen(); return new Promise(res => { const q = d.transaction('f').objectStore('f').get('bg'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }
+async function idbSet(v) { const d = await idbOpen(); return new Promise((res, rej) => { const t = d.transaction('f', 'readwrite'); const o = t.objectStore('f'); v ? o.put(v, 'bg') : o.delete('bg'); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+// WE belgesi: yolun başına yalnızca 'file:///' eklenir. Açılmazsa diğer biçimler sırayla denenir.
+function fileURL(p) {
+  if (/^(file|https?|blob|data):/i.test(p)) return [p];
+  const q = p.replace(/\\/g, '/');
+  return [...new Set(['file:///' + q, 'file:///' + encodeURI(q).replace(/#/g, '%23'), 'file://' + q])];
+}
+function custSrc(kind, url) {
+  const i = $('custImg'), v = $('custVid');
+  if (kind === 'img') { i.src = url; v.removeAttribute('src'); v.load(); }
+  else if (kind === 'vid') { v.src = url; i.removeAttribute('src'); }
+  else { i.removeAttribute('src'); v.removeAttribute('src'); v.load(); }
+}
+function custErr(msg) {
+  let e = $('custErr');
+  if (!e) { e = document.createElement('div'); e.id = 'custErr'; document.body.appendChild(e); }
+  e.textContent = msg; e.hidden = !msg;
+  clearTimeout(custErr.t); if (msg) custErr.t = setTimeout(() => { e.hidden = true; }, 30000);
+}
+function custShow(url, kind) {
+  cust.gen++;
+  const list = Array.isArray(url) ? url : (url ? [url] : []);
+  const old = cust.url; cust.url = list[0] || ''; cust.kind = cust.url ? kind : ''; cust.list = list; cust.try = 0; cust.failed = false;
+  custErr('');
+  custSrc(cust.kind, cust.url);
+  if (old && old !== cust.url && old.startsWith('blob:')) URL.revokeObjectURL(old);
+  renderCustom();
+}
+function custOnError() {
+  if (!cust.url || !cust.list) return;
+  if (cust.try < cust.list.length - 1) { cust.try++; custSrc(cust.kind, cust.list[cust.try]); return; }
+  cust.failed = true; renderCustom();
+  custErr('Arka plan dosyası açılamadı: ' + decodeURI(cust.list[0]).replace(/^file:\/+/, '') + '  ·  sayfa: ' + location.protocol);
+}
+$('custImg').addEventListener('error', () => { if ($('custImg').getAttribute('src')) custOnError(); });
+$('custVid').addEventListener('error', () => { if ($('custVid').getAttribute('src')) custOnError(); });
+function renderCustom() {
+  const box = $('custBg'), on = S.bg.scene === 'custom' && !!cust.url && !cust.failed;
+  box.classList.toggle('on', on); box.classList.toggle('img', cust.kind === 'img'); box.classList.toggle('vid', cust.kind === 'vid');
+  box.style.setProperty('--dim', (S.bg.custDim / 100).toFixed(2));
+  box.style.setProperty('--cblur', S.bg.custBlur + 'px');
+  box.style.setProperty('--cscale', S.bg.custBlur ? (1 + S.bg.custBlur / 120).toFixed(3) : '1');
+  box.style.setProperty('--cfit', S.bg.custFit);
+  const v = $('custVid');
+  if (on && cust.kind === 'vid' && !(typeof st !== 'undefined' && st.paused)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  else if (!v.paused) v.pause();
+}
+function custUse(src, url) {
+  try { localStorage.setItem(CB_KEY, JSON.stringify(src)); } catch (e) {}
+  custShow(url, src.kind);
+  if (S.bg.scene !== 'custom') { S.bg.scene = 'custom'; save(); apply(); }
+  if (!panel.hidden) renderPanel();
+}
+function custClear() {
+  localStorage.removeItem(CB_KEY); idbSet(null).catch(() => {});
+  custShow('', '');
+  if (!panel.hidden) renderPanel();
+}
+function pickCustom() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,video/*';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const kind = f.type.startsWith('video') || VID_EXT.test(f.name) ? 'vid' : 'img';
+    try { await idbSet({ blob: f, name: f.name }); } catch (e) {}   // saklanamazsa yalnızca bu oturumda görünür
+    custUse({ type: 'blob', kind, name: f.name }, URL.createObjectURL(f));
+  };
+  inp.click();
+}
+function custFromWE(key, val) {
+  const seen = readJSON(CBW_KEY) || {};
+  if (seen[key] === val) return;                 // değişmediyse panelden seçileni ezme
+  seen[key] = val; try { localStorage.setItem(CBW_KEY, JSON.stringify(seen)); } catch (e) {}
+  const s = readJSON(CB_KEY);
+  if (val) { idbSet(null).catch(() => {}); custUse({ type: 'path', path: val, kind: key === 'bgvideo' || VID_EXT.test(val) ? 'vid' : 'img', we: key }, fileURL(val)); }
+  else if (s && s.we === key) custClear();
+}
+async function custLoad() {
+  const s = readJSON(CB_KEY); if (!s) return;
+  if (s.type === 'path') { custShow(fileURL(s.path), s.kind); return; }
+  const g = cust.gen;
+  try { const r = await idbGet(); if (r && r.blob && g === cust.gen) custShow(URL.createObjectURL(r.blob), s.kind); } catch (e) {}
 }
 
 function apply() {
@@ -1287,18 +1397,22 @@ const HOST = window.plakHost || null;
 if (HOST && !HOST.audio) body.classList.add('noaudio');
 // Ayarlar başka pencereden değişirse (Mac ayar penceresi) hemen uygula
 addEventListener('storage', e => {
+  if (e.key === CB_KEY) { if (e.newValue) custLoad(); else custShow('', ''); return; }   // Mac: resim ayar penceresinden seçilir
   if (e.key !== KEY) return;
   try { const v = JSON.parse(e.newValue); if (v) for (const t in DEF) S[t] = Object.assign({}, DEF[t], v[t] || {}); apply(); } catch (err) {}
 });
 window.wallpaperPropertyListener = {
-  applyUserProperties() {},
-  setPaused(p) { st.paused = p; body.classList.toggle('wepaused', p); if (!p) { tickClock(true); tickTime(); } },
+  applyUserProperties(p) {
+    for (const k of ['bgimage', 'bgvideo']) if (p[k] && typeof p[k].value === 'string') custFromWE(k, p[k].value);
+  },
+  setPaused(p) { st.paused = p; body.classList.toggle('wepaused', p); renderCustom(); if (!p) { tickClock(true); tickTime(); } },
 };
 const isWE = typeof window.wallpaperRegisterAudioListener === 'function';
 let isDemo = false, DEMO_LRC = null;
 const PLAYING = (window.wallpaperMediaIntegration && window.wallpaperMediaIntegration.PLAYBACK_PLAYING) || 1;
 
 apply();
+custLoad();
 if (isWE) {
   window.wallpaperRegisterAudioListener(onAudio);
   if (window.wallpaperRegisterMediaPropertiesListener) {
@@ -1337,6 +1451,7 @@ if (isWE) {
 addEventListener('resize', () => { resizeSpec(); renderCardFlowers(); renderScene(); });
 if (window.ResizeObserver) new ResizeObserver(() => renderCardFlowers()).observe(document.querySelector('.card'));
 if (location.hash === '#ayar') openPanel(true);
+if (location.hash.startsWith('#resim=')) { const [u, fl] = decodeURIComponent(location.hash.slice(7)).split('|'); if (fl) { S.bg.float = fl; save(); } custUse({ type: 'path', path: u, kind: VID_EXT.test(u) ? 'vid' : 'img' }, fileURL(u)); }
 if (location.hash.startsWith('#sahne=')) { const [sc, th] = location.hash.slice(7).split(','); S.bg.scene = sc; if (th) { S.general.theme = 'mono'; S.general.cardColor = 'black'; } apply(); }
 })();
 </script>

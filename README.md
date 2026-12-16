@@ -26,8 +26,9 @@ Benim masaüstüm: arka planda kendi resmim, üstünde duvar kağıdı ve sol ü
 - **Saat ve tarih:** Alt köşede durur.
 - **Panelde çiçekler:** Şeffaf, hafifçe sallanan kır çiçekleri.
 - **Müziğe göre arka plan:** 15 şeffaf sahne var: gece, deniz, şehir, dağlar, orman, kutup ışıkları, galaksi, çöl, sakura, bahçe, bulutlar, tepeler, ışıklar ve soyut. Sahne şarkının temposuna, enerjisine ve kapak rengine göre seçilir. Yanında kar, yağmur, ateş böceği ya da düşen yapraklar olabilir.
-- **Kendi resmin ya da videon:** Sahne yerine kendi resmini (jpg, png, gif, webp) ya da videonu (mp4, webm) koyabilirsin. Kar, yağmur, arka ışık, plak ve saat üstünde çalışmaya devam eder. Karartma, bulanıklık ve yerleşim (ekranı doldur / sığdır) ayarlanır.
+- **Kendi resmin, GIF'in ya da videon:** Sahne yerine kendi resmini ya da GIF'ini (jpg, png, gif, webp) veya videonu (Wallpaper Engine'de webm) koyabilirsin. Kar, yağmur, arka ışık, plak ve saat üstünde çalışmaya devam eder. Karartma, bulanıklık ve yerleşim (ekranı doldur / sığdır) ayarlanır.
 - **Renkler:** Renkli veya siyah-beyaz tema seçilebilir. Panel rengi için 8 hazır renk ve özel ton ayarı var. Yazı ve vurgu rengi de değişir.
+- **Türkçe ve İngilizce:** Dil, sistem diline göre kendiliğinden seçilir. Ayarlar → Genel → Dil'den değiştirilebilir.
 - **Ayar paneli:** Duvar kağıdının içinde, sol alttaki çark simgesinden açılır. Her öğenin boyutu ve X/Y konumu ayrı ayarlanır. Ayarlar kaydedilir.
 
 ![Ayarlar](docs/settings.jpg)
@@ -52,7 +53,7 @@ Wallpaper Engine (Steam'de ücretli) yüklü olmalı.
 ## Kendi resmini koymak
 
 1. Duvar kağıdındaki çark simgesinden **Arka plan** sekmesini aç ve Sahne'de **Kendi resmim**'i seç.
-2. **Wallpaper Engine'de:** WE penceresinde bu duvar kağıdına tıkla. Sağdaki **Özellikler** bölümünde **Arka plan resmi** ya da **Arka plan videosu** alanından dosyanı seç. WE, duvar kağıdının içinden dosya penceresi açılmasına izin vermediği için seçim buradan yapılır. Alanlar görünmezse WE'yi bir kez kapatıp aç.
+2. **Wallpaper Engine'de:** WE penceresinde bu duvar kağıdına tıkla. Sağdaki **Özellikler** bölümünde **Background image / Arka plan resmi** ya da **Background video / Arka plan videosu** alanından dosyanı seç. Video için Wallpaper Engine yalnızca webm kabul ediyor. WE, duvar kağıdının içinden dosya penceresi açılmasına izin vermediği için seçim buradan yapılır. Alanlar görünmezse WE'yi bir kez kapatıp aç.
 3. **Mac'te (Plak Mini):** Duvar kağıdı ayarlarında **Dosya seç…** düğmesiyle seçilir.
 4. Kar istersen **Uçuşanlar → Kar**'ı seç, yoğunluğunu **Uçuşan sayısı** ile ayarla.
 
@@ -125,7 +126,8 @@ A black, vinyl-style music panel for **Wallpaper Engine**. It shows whatever is 
 - **Plak Mini hides itself and stops drawing while a game or any fullscreen app is in front** (Windows; can be turned off in the ⋯ menu). Measured while playing: ~1.5% CPU, ~0.4% GPU.
 - Spinning picture-disc vinyl with a tonearm, BPM estimation, spectrum, synced karaoke lyrics (lrclib.net) and a clock.
 - 15 translucent background scenes picked from the song's tempo, energy and cover colour, with optional snow, rain, fireflies or petals.
-- **Your own image or video** as the background (Background → Scene → "Kendi resmim"). In Wallpaper Engine, pick the file from the wallpaper's **Properties** panel ("Arka plan resmi" / "Arka plan videosu"); snow, rain and glow keep running on top.
+- **Your own image, GIF or video** as the background (Background → Scene → "My own image"). In Wallpaper Engine, pick the file from the wallpaper's properties panel ("Background image": jpg/png/gif/webp, "Background video": webm); snow, rain and glow keep running on top.
+- English and Turkish UI, picked from your system language (gear → General → Language).
 - Colour and mono themes, custom panel colour, and per-element size and X/Y position. All settings are in the in-wallpaper gear menu.
 - **Install:** download the ZIP, then in Wallpaper Engine choose **Open Wallpaper** and pick `project.json`.
 - **Plak Mini** (`mini/`): a small always-on-top player for macOS and Windows (spinning vinyl, play/pause, optional lyrics). On macOS it also places the wallpaper behind the desktop, since Wallpaper Engine is Windows-only. Downloads are on the Releases page. On macOS, run `xattr -cr "/Applications/Plak Mini.app"` once before the first launch, because the app is unsigned.

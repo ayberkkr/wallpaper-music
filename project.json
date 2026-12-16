@@ -1,8 +1,8 @@
 {
 	"file": "index.html",
 	"preview": "preview.jpg",
-	"title": "Wallpaper Music — Plak Müzik Paneli",
-	"description": "Siyah zeminli, dönen plaklı müzik paneli: şarkı kapağı plakta döner, BPM, spektrum, karaoke şarkı sözü (lrclib.net), alt köşede saat ve müziğe göre değişen 15 şeffaf arka plan sahnesi; kar, yağmur, ateş böceği, yaprak. Arka plana kendi resmini ya da videonu koyabilirsin (Özellikler → Arka plan resmi / videosu), efektler üstünde çalışmaya devam eder. Tüm ayarlar (boyut, X/Y konumu, renkler, sahneler) duvar kağıdının içindeki çark simgesinden yapılır. Kaynak kodu ve her zaman üstte duran mini oynatıcı (Plak Mini): github.com/ayberkkr/wallpaper-music\n\nSpinning vinyl music panel with BPM, spectrum, synced lyrics, clock and music-driven background scenes with snow, rain, fireflies or petals. Use your own image or video as the background (Properties → Arka plan resmi / videosu). All other settings are in the in-wallpaper gear menu.",
+	"title": "Vinyl Music Panel — Lyrics, BPM & Your Own Background",
+	"description": "A calm music panel for whatever you are playing (Spotify, YouTube in the browser, any Windows media app): the song cover spins on a vinyl record, with BPM, a spectrum, synced karaoke lyrics and a clock.\n\nUSE YOUR OWN WALLPAPER OR GIF\nClick this wallpaper in Wallpaper Engine and, in the properties on the right, pick a file under \"Background image\" (jpg, png, gif, webp) or \"Background video\" (webm). Snow, rain, fireflies, petals and the glow keep running on top of your picture. Then open the gear icon on the wallpaper → Background → Floating effects to choose snow, rain and so on.\n\nFEATURES\n• 15 animated background scenes picked from the song's tempo, energy and cover colour, or your own image / GIF / video\n• Snow, rain, fireflies, petals or dust\n• Synced lyrics from lrclib.net\n• Every element's size and X/Y position, colours and themes are set from the gear icon inside the wallpaper\n• English and Turkish (gear → General → Language)\n• Light: no blur or glass effects; stops completely while a game is fullscreen\n\nIf the song does not show up, turn on Media integration in Wallpaper Engine's settings. If the gear does not react, turn on Mouse input.\n\nFree and open source, plus an always-on-top mini player for Windows and Mac: github.com/ayberkkr/wallpaper-music\n\n— Türkçe —\nÇalan şarkıyı gösteren müzik paneli: kapak plakta döner, BPM, spektrum, karaoke sözler ve saat. Kendi duvar kağıdını ya da GIF'ini koymak için: Wallpaper Engine'de bu duvar kağıdına tıkla, sağdaki özelliklerde \"Background image / Arka plan resmi\" ya da \"Background video / Arka plan videosu\" alanından dosyanı seç. Kar, yağmur ve ışık resminin üstünde çalışmaya devam eder. Diğer tüm ayarlar duvar kağıdındaki çark simgesinde.",
 	"type": "web",
 	"tags": [
 		"Music",
@@ -14,14 +14,14 @@
 		"properties": {
 			"bgimage": {
 				"order": 0,
-				"text": "Arka plan resmi (Kendi resmim)",
+				"text": "Background image / Arka plan resmi (jpg, png, gif)",
 				"type": "file",
 				"fileType": "image",
 				"value": ""
 			},
 			"bgvideo": {
 				"order": 1,
-				"text": "Arka plan videosu (Kendi resmim)",
+				"text": "Background video / Arka plan videosu (webm)",
 				"type": "file",
 				"fileType": "video",
 				"value": ""

@@ -342,7 +342,7 @@ const DEF = {
   analyzer:{ show: true, bars: 48, sens: 100, bpm: true },
   lyrics:  { show: true, size: 100, x: 50, y: 82, timing: 0, karaoke: true },
   clock:   { show: true, size: 100, x: 88, y: 87, h24: true, date: true, style: 'thin' },
-  general: { theme: 'color', accent: 'cover', cardColor: 'warm', cardHue: 220, cardSat: 30, cardLight: 10, textColor: 'cream', coverMono: false, font: 'classic', opacity: 92, fps: 30 },
+  general: { theme: 'color', accent: 'cover', cardColor: 'warm', cardHue: 220, cardSat: 30, cardLight: 10, textColor: 'cream', coverMono: false, font: 'classic', opacity: 92, fps: 30, lang: 'auto' },
 };
 const KEY = 'plak-panel-v1';
 let S = JSON.parse(JSON.stringify(DEF));
@@ -351,6 +351,25 @@ try {
   if (saved) for (const t in DEF) S[t] = Object.assign({}, DEF[t], saved[t] || {});
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- Dil: Türkçe metinler kaynak, İngilizce sözlükten ---------- */
+const EN = {"Arka plan": "Background","Oynatıcı": "Player","Analiz": "Analyzer","Sözler": "Lyrics","Saat": "Clock","Genel": "General","Ayarlar": "Settings","Kapat": "Close","Bu sekmeyi sıfırla": "Reset this tab","Her şeyi sıfırla": "Reset everything","Önizleme · sahte veri": "Preview · fake data","Otomatik": "Auto","Göster": "Show","Boyut": "Size","Konum X": "Position X","Konum Y": "Position Y"," sn": " s","Animasyon": "Animation","Sahne": "Scene","Müziğe göre": "Match the music","Kendi resmim": "My own image","Gece": "Night","Deniz": "Ocean","Şehir": "City","Dağlar": "Mountains","Orman": "Forest","Kutup ışıkları": "Aurora","Galaksi": "Galaxy","Çöl": "Desert","Sakura": "Sakura","Bahçe": "Garden","Bulutlar": "Clouds","Tepeler": "Hills","Işıklar": "Lights","Soyut": "Abstract","Kapalı": "Off","Resim / video": "Image / video","Dosya seç…": "Choose file…","Seçili dosya": "Selected file","Kaldır": "Remove","Yerleşim": "Fit","Ekranı doldur": "Fill screen","Sığdır": "Fit inside","Karartma": "Darken","Bulanıklık": "Blur","Görünürlük": "Visibility","Yumuşaklık": "Softness","Uçuşanlar": "Floating effects","Sahneye göre": "Match the scene","Yaprak": "Petals","Kar": "Snow","Yağmur": "Rain","Ateş böceği": "Fireflies","Toz": "Dust","Uçuşan sayısı": "Effect amount","Arka ışık": "Back glow","Işık basa tepki versin": "Glow reacts to bass","Resmi seçmek için: Wallpaper Engine penceresini aç → bu duvar kağıdına tıkla → sağdaki özellikler bölümünde \"Background image / Arka plan resmi\" (ya da \"Background video / Arka plan videosu\") yanındaki düğmeye basıp dosyanı seç. (Wallpaper Engine, duvar kağıdının içinden dosya penceresi açılmasına izin vermiyor.)": "To choose your file: open the Wallpaper Engine window → click this wallpaper → in the properties on the right, use the button next to \"Background image\" (or \"Background video\"). Wallpaper Engine does not allow a file picker from inside the wallpaper.","Kendi resmim: resim ya da GIF (jpg/png/gif/webp) ya da video (Wallpaper Engine'de webm) seç; kar, yağmur, ışık ve plak üstünde çalışmaya devam eder. Kar istiyorsan aşağıdaki Uçuşanlar'dan Kar'ı seç.": "My own image: pick an image or GIF (jpg/png/gif/webp) or a video (webm in Wallpaper Engine). Snow, rain, glow and the vinyl keep running on top. For snow, choose Snow under Floating effects below.","Müziğe göre: şarkı başladıktan ~10 sn sonra temposuna, enerjisine ve kapak rengine bakıp sahne seçer (sakin → Gece, hareketli → Işıklar, arası → Bahçe / Manzara); şarkı değişince yumuşakça geçer. Renkler kapaktan gelir.": "Match the music: about 10 s into a song, a scene is picked from its tempo, energy and cover colour (calm → Night, upbeat → Lights, in between → Garden / Landscape) and fades over when the song changes. Colours come from the cover.","Dönen plak": "Spinning vinyl","Kapak plakta": "Cover on the vinyl","Tüm plak": "Whole disc","Ortada etiket": "Centre label","Plak hızı": "Vinyl speed","Panelde çiçekler": "Flowers on the panel","Çiçek görünürlüğü": "Flower visibility","Çiçek yumuşaklığı": "Flower softness","Yoğunluk": "Density","Az": "Few","Orta": "Some","Çok": "Many","Çiçek rengi": "Flower colour","Pastel": "Pastel","Krem": "Cream","Kapaktan": "From cover","Rüzgârda sallansın": "Sway in the wind","Çiçek dizilişi": "Flower layout","Yeniden diz": "Shuffle","Plak hızı %100 = gerçek 33⅓ devir. Konum yalnızca X / Y ayarlarıyla değişir.": "Vinyl speed 100% = a real 33⅓ rpm. Position only changes with the X / Y settings.","Spektrum": "Spectrum","Çubuk sayısı": "Bars","Hassasiyet": "Sensitivity","BPM göster": "Show BPM","BPM, Wallpaper Engine'in verdiği frekans verisinden vuruş aralıkları ölçülerek tahmin edilir; ilk 5–8 saniye oturması sürer.": "BPM is estimated from the beat intervals in Wallpaper Engine's audio data; it takes 5–8 seconds to settle.","Karaoke dolumu": "Karaoke fill","Zamanlama": "Timing","Sözler lrclib.net üzerinde şarkı adı ve sanatçıya göre aranır.": "Lyrics are looked up on lrclib.net by song title and artist.","Yazı": "Font","İnce": "Thin","Klasik": "Classic","24 saat": "24-hour","Tarih": "Date","Tema": "Theme","Renkli": "Colour","Siyah-beyaz": "Black & white","Panel rengi": "Panel colour","Siyah": "Black","Kömür": "Charcoal","Sıcak koyu": "Warm dark","Lacivert": "Navy","Bordo": "Wine","Kahve": "Coffee","Beyaz": "White","Özel": "Custom","Renk tonu": "Hue","Doygunluk": "Saturation","Parlaklık": "Lightness","Yazı rengi": "Text colour","Gümüş": "Silver","Koyu": "Dark","Vurgu rengi": "Accent colour","Sıcak": "Warm","Gül": "Rose","Adaçayı": "Sage","Gök": "Sky","Kapak siyah-beyaz": "Black & white cover","Başlık yazısı": "Title font","Modern": "Modern","Kart opaklığı": "Card opacity","Spektrum FPS": "Spectrum FPS","Düşük FPS = daha az işlemci. Wallpaper Engine'de \"başka uygulama tam ekrandayken duraklat\" açıkken oyunlarda tamamen durur.": "Lower FPS = less CPU. With Wallpaper Engine set to pause when another app is fullscreen, it stops completely while you play.","ŞU AN ÇALIYOR": "NOW PLAYING","DURAKLATILDI": "PAUSED","BEKLEMEDE": "WAITING","Müzik bekleniyor": "Waiting for music","Arka plan dosyası açılamadı: ": "Could not open the background file: ","  ·  sayfa: ": "  ·  page: "};
+function langIsEn() {
+  const l = S.general.lang;
+  if (l === 'en') return true;
+  if (l === 'tr') return false;
+  const ls = [].concat(navigator.languages || [], navigator.language || []).join(' ').toLowerCase();
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  return !(/\btr\b|tr-/.test(ls) || tz === 'Europe/Istanbul');
+}
+const T = s => (langIsEn() && EN[s] !== undefined ? EN[s] : s);
+function applyLang() {
+  document.documentElement.lang = langIsEn() ? 'en' : 'tr';
+  document.querySelectorAll('[data-open], #close').forEach(b => b.title = T(b.id === 'close' ? 'Kapat' : 'Ayarlar'));
+  document.querySelector('#panel .ph h2').textContent = T('Ayarlar');
+  $('resetTab').textContent = T('Bu sekmeyi sıfırla'); $('resetAll').textContent = T('Her şeyi sıfırla');
+  $('hint').textContent = T('Önizleme · sahte veri');
+}
 
 const ACCENTS = { warm: '#e3c29b', rose: '#e79aa6', sage: '#a7c8a5', sky: '#9fc0e6', white: '#f1ece4' };
 
@@ -367,12 +386,12 @@ const TABS = [
     { k: 'anim', t: 'toggle', l: 'Animasyon' },
     { k: 'scene', t: 'chips', l: 'Sahne', o: [['auto', 'Müziğe göre'], ['custom', 'Kendi resmim'], ['night', 'Gece'], ['ocean', 'Deniz'], ['city', 'Şehir'], ['mountains', 'Dağlar'], ['forest', 'Orman'], ['aurora', 'Kutup ışıkları'], ['galaxy', 'Galaksi'], ['desert', 'Çöl'], ['sakura', 'Sakura'], ['garden', 'Bahçe'], ['clouds', 'Bulutlar'], ['waves', 'Tepeler'], ['bokeh', 'Işıklar'], ['lines', 'Soyut'], ['none', 'Kapalı']] },
     { t: 'button', l: 'Resim / video', b: 'Dosya seç…', fn: () => pickCustom(), when: () => S.bg.scene === 'custom' && !(isWE && !HOST) },
-    { note: 'Resmi seçmek için: Wallpaper Engine penceresini aç → bu duvar kağıdına tıkla → sağdaki Özellikler bölümünde "Arka plan resmi" (ya da "Arka plan videosu") yanındaki düğmeye basıp dosyanı seç. (Wallpaper Engine, duvar kağıdının içinden dosya penceresi açılmasına izin vermiyor.)', when: () => S.bg.scene === 'custom' && isWE && !HOST },
+    { note: 'Resmi seçmek için: Wallpaper Engine penceresini aç → bu duvar kağıdına tıkla → sağdaki özellikler bölümünde "Background image / Arka plan resmi" (ya da "Background video / Arka plan videosu") yanındaki düğmeye basıp dosyanı seç. (Wallpaper Engine, duvar kağıdının içinden dosya penceresi açılmasına izin vermiyor.)', when: () => S.bg.scene === 'custom' && isWE && !HOST },
     { t: 'button', l: 'Seçili dosya', b: 'Kaldır', fn: () => custClear(), when: () => S.bg.scene === 'custom' && !!cust.url },
     { k: 'custFit', t: 'chips', l: 'Yerleşim', o: [['cover', 'Ekranı doldur'], ['contain', 'Sığdır']], when: () => S.bg.scene === 'custom' },
     { k: 'custDim', t: 'slider', l: 'Karartma', min: 0, max: 85, step: 1, u: '%', when: () => S.bg.scene === 'custom' },
     { k: 'custBlur', t: 'slider', l: 'Bulanıklık', min: 0, max: 20, step: 0.5, u: ' px', when: () => S.bg.scene === 'custom' },
-    { note: 'Kendi resmim: resim (jpg/png/gif/webp) ya da video (mp4/webm) seç; kar, yağmur, ışık ve plak üstünde çalışmaya devam eder. Kar istiyorsan aşağıdaki Uçuşanlar\'dan Kar\'ı seç.', when: () => S.bg.scene === 'custom' },
+    { note: 'Kendi resmim: resim ya da GIF (jpg/png/gif/webp) ya da video (Wallpaper Engine\'de webm) seç; kar, yağmur, ışık ve plak üstünde çalışmaya devam eder. Kar istiyorsan aşağıdaki Uçuşanlar\'dan Kar\'ı seç.', when: () => S.bg.scene === 'custom' },
     { k: 'scAlpha', t: 'slider', l: 'Görünürlük', min: 5, max: 80, step: 1, u: '%', when: () => S.bg.scene !== 'custom' },
     { k: 'scBlur', t: 'slider', l: 'Yumuşaklık', min: 0, max: 10, step: 0.5, u: ' px', when: () => S.bg.scene !== 'custom' },
     { k: 'float', t: 'chips', l: 'Uçuşanlar', o: [['auto', 'Sahneye göre'], ['petal', 'Yaprak'], ['snow', 'Kar'], ['rain', 'Yağmur'], ['firefly', 'Ateş böceği'], ['dust', 'Toz'], ['none', 'Kapalı']] },
@@ -424,6 +443,7 @@ const TABS = [
     { k: 'date', t: 'toggle', l: 'Tarih' },
   ]},
   { id: 'general', name: 'Genel', rows: [
+    { k: 'lang', t: 'chips', l: 'Dil · Language', o: [['auto', 'Otomatik'], ['tr', 'Türkçe'], ['en', 'English']] },
     { k: 'theme', t: 'chips', l: 'Tema', o: [['color', 'Renkli'], ['mono', 'Siyah-beyaz']] },
     { k: 'cardColor', t: 'chips', l: 'Panel rengi', o: [['black', 'Siyah', '#0a0a0a'], ['charcoal', 'Kömür', '#1a1a1c'], ['warm', 'Sıcak koyu', '#161312'], ['navy', 'Lacivert', '#0c1222'], ['wine', 'Bordo', '#220d14'], ['forest', 'Orman', '#0d1b13'], ['coffee', 'Kahve', '#201711'], ['white', 'Beyaz', '#eceae6'], ['custom', 'Özel']] },
     { k: 'cardHue', t: 'slider', l: 'Renk tonu', min: 0, max: 360, step: 2, u: '°', when: () => S.general.cardColor === 'custom' },
@@ -962,7 +982,7 @@ function custOnError() {
   if (!cust.url || !cust.list) return;
   if (cust.try < cust.list.length - 1) { cust.try++; custSrc(cust.kind, cust.list[cust.try]); return; }
   cust.failed = true; renderCustom();
-  custErr('Arka plan dosyası açılamadı: ' + decodeURI(cust.list[0]).replace(/^file:\/+/, '') + '  ·  sayfa: ' + location.protocol);
+  custErr(T('Arka plan dosyası açılamadı: ') + decodeURI(cust.list[0]).replace(/^file:\/+/, '') + T('  ·  sayfa: ') + location.protocol);
 }
 $('custImg').addEventListener('error', () => { if ($('custImg').getAttribute('src')) custOnError(); });
 $('custVid').addEventListener('error', () => { if ($('custVid').getAttribute('src')) custOnError(); });
@@ -1034,6 +1054,8 @@ function apply() {
   $('date').classList.toggle('hidden', !S.clock.date);
   if (!S.bg.react || !S.bg.anim) $('glow').style.opacity = (S.bg.glow / 100 * 0.10).toFixed(3);
   renderCardFlowers(); renderScene(); buildParticles(); placeEls(); resizeSpec(); tickClock(true); lyr.idx = -2;
+  applyLang();
+  if (typeof st !== 'undefined') { $('kicker').textContent = T(st.playing ? 'ŞU AN ÇALIYOR' : (st.has ? 'DURAKLATILDI' : 'BEKLEMEDE')); if (!st.has) $('artist').textContent = T('Müzik bekleniyor'); }
 }
 
 /* ======================================================================
@@ -1058,7 +1080,7 @@ function renderPanel() {
   TABS.forEach(t => {
     const b = document.createElement('button'); b.className = 'tab' + (t.id === curTab ? ' on' : '');
     b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${ICON[t.id]}</svg>`;
-    const s = document.createElement('span'); s.textContent = t.name; b.appendChild(s);
+    const s = document.createElement('span'); s.textContent = T(t.name); b.appendChild(s);
     b.onclick = () => { curTab = t.id; renderPanel(); };
     tabs.appendChild(b);
   });
@@ -1066,9 +1088,9 @@ function renderPanel() {
   const tab = TABS.find(t => t.id === curTab), st = S[curTab];
   tab.rows.forEach(row => {
     if (row.when && !row.when()) return;
-    if (row.note) { const n = document.createElement('div'); n.className = 'note'; n.textContent = row.note; pb.appendChild(n); return; }
+    if (row.note) { const n = document.createElement('div'); n.className = 'note'; n.textContent = T(row.note); pb.appendChild(n); return; }
     const r = document.createElement('div'); r.className = 'row';
-    const l = document.createElement('span'); l.textContent = row.l; r.appendChild(l);
+    const l = document.createElement('span'); l.textContent = T(row.l); r.appendChild(l);
     const set = v => { st[row.k] = v; save(); apply(); };
     if (row.t === 'toggle') {
       const t = document.createElement('button'); t.className = 'tg' + (st[row.k] ? ' on' : '');
@@ -1083,7 +1105,7 @@ function renderPanel() {
       const inp = { set value(v) { paint(+v); } };
       const plus = document.createElement('button'); plus.textContent = '+';
       const out = document.createElement('output');
-      const show = v => out.textContent = (row.step < 1 ? (+v).toFixed(1) : v) + row.u;
+      const show = v => out.textContent = (row.step < 1 ? (+v).toFixed(1) : v) + T(row.u);
       const upd = v => { v = Math.min(row.max, Math.max(row.min, Math.round(v / row.step) * row.step)); v = +v.toFixed(2); inp.value = v; show(v); set(v); };
       // Normal sürükle-bırak kaydırıcı
       const fromX = x => { const rc = trk.getBoundingClientRect(); upd(row.min + Math.min(1, Math.max(0, (x - rc.left) / rc.width)) * (row.max - row.min)); };
@@ -1104,7 +1126,7 @@ function renderPanel() {
       w.append(minus, trk, plus, out); r.appendChild(w);
     } else if (row.t === 'button') {
       const w = document.createElement('div'); w.className = 'chips';
-      const b = document.createElement('button'); b.textContent = row.b;
+      const b = document.createElement('button'); b.textContent = T(row.b);
       b.onclick = () => { row.fn(); save(); apply(); };
       w.appendChild(b); r.appendChild(w);
     } else if (row.t === 'chips') {
@@ -1112,7 +1134,7 @@ function renderPanel() {
       row.o.forEach(([val, name, col]) => {
         const b = document.createElement('button'); b.className = st[row.k] === val ? 'on' : '';
         if (col) { const i = document.createElement('i'); i.style.background = col; b.appendChild(i); }
-        b.appendChild(document.createTextNode(name));
+        b.appendChild(document.createTextNode(T(name)));
         b.onclick = () => { set(val); renderPanel(); };
         w.appendChild(b);
       });
@@ -1133,14 +1155,14 @@ function curPos() { return st.playing ? Math.min(st.dur || 1e9, st.pos + (perfor
 function setPlaying(p) {
   st.pos = curPos(); st.at = performance.now(); st.playing = p;
   body.classList.toggle('playing', p);
-  $('kicker').textContent = p ? 'ŞU AN ÇALIYOR' : (st.has ? 'DURAKLATILDI' : 'BEKLEMEDE');
+  $('kicker').textContent = T(p ? 'ŞU AN ÇALIYOR' : (st.has ? 'DURAKLATILDI' : 'BEKLEMEDE'));
   tickTime();
 }
 function setTrack(title, artist, album) {
   const changed = title !== st.title || artist !== st.artist;
   st.title = title; st.artist = artist; st.album = album; st.has = !!title;
   $('title').textContent = title || '—';
-  $('artist').textContent = artist || (title ? '' : 'Müzik bekleniyor');
+  $('artist').textContent = artist || (title ? '' : T('Müzik bekleniyor'));
   $('album').textContent = album || '';
   if (changed) { st.pos = 0; st.at = performance.now(); bpmReset(); sceneReset(); loadLyrics(); }
 }
@@ -1373,13 +1395,15 @@ function tickLyrics() {
    SAAT
    ====================================================================== */
 const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 let clockKey = '';
 function tickClock(force) {
   const d = new Date();
   let h = d.getHours(); if (!S.clock.h24) h = h % 12 || 12;
   const t = (S.clock.h24 ? String(h).padStart(2, '0') : h) + ':' + String(d.getMinutes()).padStart(2, '0');
-  const ds = `${d.getDate()} ${MONTHS[d.getMonth()]} ${DAYS[d.getDay()]}`;
+  const ds = langIsEn() ? `${DAYS_EN[d.getDay()]}, ${MONTHS_EN[d.getMonth()]} ${d.getDate()}` : `${d.getDate()} ${MONTHS[d.getMonth()]} ${DAYS[d.getDay()]}`;
   if (!force && t + ds === clockKey) return; clockKey = t + ds;
   $('time').textContent = t; $('date').textContent = ds;
 }
@@ -1424,16 +1448,19 @@ if (isWE) {
 } else {
   /* ---------- Tarayıcı önizlemesi: sahte veri ---------- */
   isDemo = true; $('hint').hidden = false;
-  DEMO_LRC = parseLrc(['[00:01.0]Bu bir önizleme, veriler sahte', '[00:05.0]Wallpaper Engine içinde gerçek şarkı gelir',
-    '[00:09.5]Sözler lrclib üzerinden eşleşir', '[00:14.0]Sol alttaki çarktan ayarları aç', '[00:18.5]Boyut, konum ve renkler ayarlardan değişir',
-    '[00:23.0]♪', '[00:40.0]Baştan'].join('\n'));
+  DEMO_LRC = parseLrc((langIsEn()
+    ? ['[00:01.0]This is a preview with fake data', '[00:05.0]In Wallpaper Engine the real song shows up',
+       '[00:09.5]Lyrics are matched on lrclib', '[00:14.0]Open settings with the gear at the bottom left', '[00:18.5]Size, position and colours are all in settings']
+    : ['[00:01.0]Bu bir önizleme, veriler sahte', '[00:05.0]Wallpaper Engine içinde gerçek şarkı gelir',
+       '[00:09.5]Sözler lrclib üzerinden eşleşir', '[00:14.0]Sol alttaki çarktan ayarları aç', '[00:18.5]Boyut, konum ve renkler ayarlardan değişir'])
+    .concat(['[00:23.0]♪', '[00:40.0]' + (langIsEn() ? 'From the top' : 'Baştan')]).join('\n'));
   const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, '#e9a27c'); g.addColorStop(1, '#5a2e3a');
   x.fillStyle = g; x.fillRect(0, 0, 240, 240);
   x.fillStyle = '#f7e3c6'; x.beginPath(); x.arc(150, 92, 38, 0, 7); x.fill();
   x.fillStyle = '#26161d'; x.beginPath(); x.moveTo(0, 240); x.lineTo(80, 120); x.lineTo(150, 190); x.lineTo(240, 140); x.lineTo(240, 240); x.fill();
   setThumb(c.toDataURL());
-  setTrack('Sonbahar Işıkları', 'Örnek Sanatçı', 'Önizleme Albümü');
+  if (langIsEn()) setTrack('Autumn Lights', 'Sample Artist', 'Preview Album'); else setTrack('Sonbahar Işıkları', 'Örnek Sanatçı', 'Önizleme Albümü');
   setTimeline(0, 40); setPlaying(true);
   const a = new Float32Array(128), BPM = 124; let t0 = performance.now();
   setInterval(() => {

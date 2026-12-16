@@ -1,31 +1,46 @@
 {
-	"file": "index.html",
-	"preview": "preview.jpg",
-	"title": "Vinyl Music Panel — Lyrics, BPM & Your Own Background",
-	"description": "A calm music panel for whatever you are playing (Spotify, YouTube in the browser, any Windows media app): the song cover spins on a vinyl record, with BPM, a spectrum, synced karaoke lyrics and a clock.\n\nUSE YOUR OWN WALLPAPER OR GIF\nClick this wallpaper in Wallpaper Engine and, in the properties on the right, pick a file under \"Background image\" (jpg, png, gif, webp) or \"Background video\" (webm). Snow, rain, fireflies, petals and the glow keep running on top of your picture. Then open the gear icon on the wallpaper → Background → Floating effects to choose snow, rain and so on.\n\nFEATURES\n• 15 animated background scenes picked from the song's tempo, energy and cover colour, or your own image / GIF / video\n• Snow, rain, fireflies, petals or dust\n• Synced lyrics from lrclib.net\n• Every element's size and X/Y position, colours and themes are set from the gear icon inside the wallpaper\n• English and Turkish (gear → General → Language)\n• Light: no blur or glass effects; stops completely while a game is fullscreen\n\nIf the song does not show up, turn on Media integration in Wallpaper Engine's settings. If the gear does not react, turn on Mouse input.\n\nFree and open source, plus an always-on-top mini player for Windows and Mac: github.com/ayberkkr/wallpaper-music\n\n— Türkçe —\nÇalan şarkıyı gösteren müzik paneli: kapak plakta döner, BPM, spektrum, karaoke sözler ve saat. Kendi duvar kağıdını ya da GIF'ini koymak için: Wallpaper Engine'de bu duvar kağıdına tıkla, sağdaki özelliklerde \"Background image / Arka plan resmi\" ya da \"Background video / Arka plan videosu\" alanından dosyanı seç. Kar, yağmur ve ışık resminin üstünde çalışmaya devam eder. Diğer tüm ayarlar duvar kağıdındaki çark simgesinde.",
-	"type": "web",
-	"tags": [
-		"Music",
-		"Audio responsive",
-		"Relaxing"
-	],
-	"general": {
-		"supportsaudioprocessing": true,
-		"properties": {
-			"bgimage": {
-				"order": 0,
-				"text": "Background image / Arka plan resmi (jpg, png, gif)",
-				"type": "file",
-				"fileType": "image",
-				"value": ""
+	"contentrating" : "Everyone",
+	"description" : "A calm music panel for whatever you are playing (Spotify, YouTube in the browser, any Windows media app): the song cover spins on a vinyl record, with BPM, a spectrum, synced karaoke lyrics and a clock.\n\nUSE YOUR OWN WALLPAPER OR GIF\nClick this wallpaper in Wallpaper Engine and, in the properties on the right, pick a file under \"Background image\" (jpg, png, gif, webp) or \"Background video\" (webm). Snow, rain, fireflies, petals and the glow keep running on top of your picture. Then open the gear icon on the wallpaper → Background → Floating effects to choose snow, rain and so on.\n\nFEATURES\n• 15 animated background scenes picked from the song's tempo, energy and cover colour, or your own image / GIF / video\n• Snow, rain, fireflies, petals or dust\n• Synced lyrics from lrclib.net\n• Every element's size and X/Y position, colours and themes are set from the gear icon inside the wallpaper\n• English and Turkish (gear → General → Language)\n• Light: no blur or glass effects; stops completely while a game is fullscreen\n\nIf the song does not show up, turn on Media integration in Wallpaper Engine's settings. If the gear does not react, turn on Mouse input.\n\nFree and open source, plus an always-on-top mini player for Windows and Mac: github.com/ayberkkr/wallpaper-music\n\n— Türkçe —\nÇalan şarkıyı gösteren müzik paneli: kapak plakta döner, BPM, spektrum, karaoke sözler ve saat. Kendi duvar kağıdını ya da GIF'ini koymak için: Wallpaper Engine'de bu duvar kağıdına tıkla, sağdaki özelliklerde \"Background image / Arka plan resmi\" ya da \"Background video / Arka plan videosu\" alanından dosyanı seç. Kar, yağmur ve ışık resminin üstünde çalışmaya devam eder. Diğer tüm ayarlar duvar kağıdındaki çark simgesinde.",
+	"file" : "index.html",
+	"general" : 
+	{
+		"properties" : 
+		{
+			"bgimage" : 
+			{
+				"fileType" : "image",
+				"index" : 0,
+				"order" : 100,
+				"text" : "Background image / Arka plan resmi (jpg, png, gif)",
+				"type" : "file",
+				"value" : ""
 			},
-			"bgvideo": {
-				"order": 1,
-				"text": "Background video / Arka plan videosu (webm)",
-				"type": "file",
-				"fileType": "video",
-				"value": ""
+			"bgvideo" : 
+			{
+				"fileType" : "video",
+				"index" : 1,
+				"order" : 101,
+				"text" : "Background video / Arka plan videosu (webm)",
+				"type" : "file",
+				"value" : ""
+			},
+			"schemecolor" : 
+			{
+				"order" : 0,
+				"text" : "ui_browse_properties_scheme_color",
+				"type" : "color",
+				"value" : "0 0 0"
 			}
-		}
-	}
+		},
+		"supportsaudioprocessing" : true
+	},
+	"preview" : "preview.jpg",
+	"ratingsex" : "none",
+	"ratingviolence" : "none",
+	"tags" : [ "Music" ],
+	"title" : "Vinyl Music Panel",
+	"type" : "web",
+	"version" : 1,
+	"workshopid" : "3857462550",
+	"workshopurl" : "steam://url/CommunityFilePage/3857462550"
 }

@@ -8,7 +8,7 @@ Wallpaper Engine için siyah zeminli, dönen plaklı bir müzik paneli. Spotify'
 
 | Parça | Ne işe yarar | Nereden |
 |---|---|---|
-| **Duvar kağıdı** | Masaüstünün arkasında dönen plak, BPM, sözler, saat, arka plan | [Wallpaper Engine](https://store.steampowered.com/app/431960/) gerekir · [kurulum](#kurulum-duvar-kağıdı) |
+| **Duvar kağıdı** | Masaüstünün arkasında dönen plak, BPM, sözler, saat, arka plan | [Wallpaper Engine](https://store.steampowered.com/app/431960/) gerekir · **[Steam Atölyesi](https://steamcommunity.com/sharedfiles/filedetails/?id=3857462550)** · [kurulum](#kurulum-duvar-kağıdı) |
 | **Plak Mini** | Pencerelerin üstünde duran küçük müzik kartı | Wallpaper Engine gerekmez · [kurulum](#plak-mini-mac-ve-windows) |
 
 ![Önizleme](docs/preview.jpg)
@@ -37,6 +37,10 @@ Benim masaüstüm: arka planda kendi resmim, üstünde duvar kağıdı ve sol ü
 ## Kurulum (duvar kağıdı)
 
 Wallpaper Engine (Steam'de ücretli) yüklü olmalı.
+
+**En kolayı: Steam Atölyesi.** [Vinyl Music Panel](https://steamcommunity.com/sharedfiles/filedetails/?id=3857462550) sayfasında **Abone ol** (Subscribe) düğmesine bas. Wallpaper Engine'de duvar kağıdı birkaç saniye içinde listede görünür, tıklayınca uygulanır. Güncellemeler de kendiliğinden gelir.
+
+**GitHub'dan elle kurmak istersen:**
 
 1. Bu sayfanın üstündeki yeşil **Code** düğmesine bas, **Download ZIP**'i seç. İnen dosyaya sağ tıklayıp **Tümünü ayıkla** de.
 2. Wallpaper Engine'i aç. Sol alttaki **Duvar Kağıdı Aç** (Open Wallpaper) → **Dosyadan aç** (Open from File) seçeneğine tıkla ve çıkardığın klasördeki `project.json` dosyasını seç.
@@ -129,7 +133,7 @@ A black, vinyl-style music panel for **Wallpaper Engine**. It shows whatever is 
 - **Your own image, GIF or video** as the background (Background → Scene → "My own image"). In Wallpaper Engine, pick the file from the wallpaper's properties panel ("Background image": jpg/png/gif/webp, "Background video": webm); snow, rain and glow keep running on top.
 - English and Turkish UI, picked from your system language (gear → General → Language).
 - Colour and mono themes, custom panel colour, and per-element size and X/Y position. All settings are in the in-wallpaper gear menu.
-- **Install:** download the ZIP, then in Wallpaper Engine choose **Open Wallpaper** and pick `project.json`.
+- **Install:** subscribe on the **[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3857462550)** — it shows up in Wallpaper Engine within seconds. Or download the ZIP, then in Wallpaper Engine choose **Open Wallpaper** and pick `project.json`.
 - **Plak Mini** (`mini/`): a small always-on-top player for macOS and Windows (spinning vinyl, play/pause, optional lyrics). On macOS it also places the wallpaper behind the desktop, since Wallpaper Engine is Windows-only. Downloads are on the Releases page. On macOS, run `xattr -cr "/Applications/Plak Mini.app"` once before the first launch, because the app is unsigned.
 - **Live preview** with fake data: https://ayberkkr.github.io/wallpaper-music/
 

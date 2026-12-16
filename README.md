@@ -37,6 +37,7 @@ Wallpaper Engine için siyah zeminli, dönen plaklı bir müzik paneli. Spotify'
 ![Plak Mini](docs/mini.png)
 
 - Dönen plak ve pikap kolu. Plağa ya da ▶ düğmesine tıklayınca şarkı durur veya çalar. Önceki ve sonraki şarkı düğmeleri de var.
+- Kartın içinde duvar kağıdındaki gibi şeffaf, hafifçe sallanan kır çiçekleri var. Menüden kapatılabilir, rengi değiştirilebilir (pastel, krem, kapaktan) ve yeniden dizilebilir.
 - Sözler varsayılan olarak kapalıdır. ☰ düğmesiyle açılır, açılınca kart aşağı doğru uzar. Kart ekranın alt yarısındaysa yukarı doğru uzar.
 - **Konum:** ⋯ menüsünden sağ üst, sol üst, sağ alt ya da sol alt seçilebilir. Kartı sürükleyip istediğin yere de bırakabilirsin. Köşeye yakın bırakırsan köşeye yapışır.
 - Menüde boyut, plak hızı, panel rengi, "her zaman üstte" ve "bilgisayar açılınca başlat" seçenekleri var. Aynı menü menü çubuğundaki plak simgesinde de var. Uygulama Dock'ta görünmez.

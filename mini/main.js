@@ -15,7 +15,7 @@ if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 /* ------------------------------------------------------------------ ayarlar */
 const CFG_FILE = path.join(app.getPath('userData'), 'ayarlar.json');
-const DEF = { corner: 'tr', x: null, y: null, growUp: false, size: 'm', lyrics: false, speed: 15, color: 'warm', mono: false, top: true, mini: true, wall: IS_MAC };
+const DEF = { corner: 'tr', x: null, y: null, growUp: false, size: 'm', lyrics: false, speed: 15, color: 'warm', mono: false, flowers: true, flColor: 'pastel', seed: 7, top: true, mini: true, wall: IS_MAC };
 let cfg = { ...DEF };
 try { cfg = { ...DEF, ...JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')) }; } catch (e) {}
 let saveT = null;
@@ -100,7 +100,7 @@ function createMini() {
   lockDown(win);
 }
 
-function sendCfg() { if (win) win.webContents.send('cfg', { speed: cfg.speed, color: cfg.color, lyrics: cfg.lyrics, mono: cfg.mono }); }
+function sendCfg() { if (win) win.webContents.send('cfg', { speed: cfg.speed, color: cfg.color, lyrics: cfg.lyrics, mono: cfg.mono, flowers: cfg.flowers, flColor: cfg.flColor, seed: cfg.seed }); }
 function set(k, v) {
   cfg[k] = v; save(); sendCfg();
   if (k === 'size') { win.webContents.setZoomFactor(SCALE[v]); place(); }
@@ -166,6 +166,13 @@ function buildMenu() {
       radio('Sıcak koyu', 'color', 'warm'), radio('Siyah', 'color', 'black'), radio('Kömür', 'color', 'charcoal'), radio('Lacivert', 'color', 'navy'),
       radio('Bordo', 'color', 'wine'), radio('Orman', 'color', 'forest'), radio('Kahve', 'color', 'coffee'), radio('Beyaz', 'color', 'white'),
       { type: 'separator' }, check('Kapak siyah-beyaz', 'mono'),
+    ]},
+    { label: 'Çiçekler', submenu: [
+      check('Panelde çiçekler', 'flowers'),
+      { type: 'separator' },
+      radio('Pastel', 'flColor', 'pastel'), radio('Krem', 'flColor', 'cream'), radio('Kapaktan', 'flColor', 'cover'),
+      { type: 'separator' },
+      { label: 'Yeniden diz', enabled: !!cfg.flowers, click: () => set('seed', (Math.random() * 1e6) | 0) },
     ]},
     check('Sözler', 'lyrics'),
     check('Her zaman üstte', 'top'),
